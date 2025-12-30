@@ -2,6 +2,18 @@
 
 ## How to compile
 
+Works only on Linux, as it requires `glibc` https://www.gnu.org/software/libc/
+
+Requires the Boost library https://www.boost.org/
+
+On Ubuntu it can be installed with
+
+```
+sudo apt-get install libboost-all-dev
+```
+
+Then
+
 ```
 $ cd qbfCounter/
 $ ./build.sh 
