@@ -361,10 +361,7 @@ class QbfCounter : public MethodManager {
     mpz::mpz_int scaleExist = 1;
     unsigned count[m_nbBlock] = {0};
     for (auto &v : freeVariable) {
-      if (m_varBlockLevel[v] == level) {
-        if (m_isUniversalVar[v])
-          nbFreeUniv++;
-        else
+      if (m_varBlockLevel[v] == 0) {
           scaleExist *= 2;
       } else if (!m_isUniversalVar[v])
         count[m_varBlockLevel[v]]++;
@@ -380,7 +377,7 @@ class QbfCounter : public MethodManager {
 
         mpz::mpz_int nbLocalModel = 1;
         for (unsigned j = 0; j < count[i]; j++) nbLocalModel *= 2;
-        for (unsigned j = 0; j < sumUniv; j++) nbLocalModel *= nbLocalModel;
+       //for (unsigned j = 0; j < sumUniv; j++) nbLocalModel *= nbLocalModel;
 
         scaleExist *= nbLocalModel;
       }
@@ -405,7 +402,7 @@ class QbfCounter : public MethodManager {
           tmpCount = computeDecisionNode(connected, out);
           if (cacheActivated) m_cache->addInCache(cb, tmpCount);
         }
-
+/*
         // adjust the count with the universal that move to other component.
         if (m_qblocks[m_levelQuantification].isUniversal) {
           for (unsigned i = 0; i < nbComponent; i++)
@@ -415,7 +412,7 @@ class QbfCounter : public MethodManager {
                   tmpCount *= tmpCount;
             }
         }
-
+*/
         result *= tmpCount;
       }
     }  // else we have a tautology
@@ -425,7 +422,7 @@ class QbfCounter : public MethodManager {
     m_specs->postUpdate(unitsLit);
 
     // update the count regarding the free variables.
-    for (unsigned i = 0; i < nbFreeUniv; i++) result *= result;
+    //for (unsigned i = 0; i < nbFreeUniv; i++) result *= result;
 
     return result * scaleExist;
   }  // compute_
@@ -468,10 +465,12 @@ class QbfCounter : public MethodManager {
     // unsave the fact that an universal variable has been assigned
     if (m_isUniversalVar[x.var()])
       m_unassignedUnivVarBlock[m_varBlockLevel[x.var()]]++;
+   
+    if (m_varBlockLevel[x.var()] == 0) return pos + neg;
 
     // return the correct count regarding if we consider univ or exist.
-    if (m_isUniversalVar[x.var()]) return pos * neg;
-    return pos + neg;
+    if (m_isUniversalVar[x.var()]) return (pos * neg>0) ? 1 : 0;
+    else return (pos + neg>0) ? 1 : 0;
   }  // computeDecisionNode
 
   /**
