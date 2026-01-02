@@ -1,0 +1,3 @@
+[submodule "3rdParty/depqbf"]
+	path = 3rdParty/depqbf
+	url = git@github.com:lonsing/depqbf.git
