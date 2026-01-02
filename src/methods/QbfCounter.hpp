@@ -42,6 +42,7 @@
 #include "src/solvers/WrapperSolver.hpp"
 #include "src/specs/SpecManager.hpp"
 #include "src/utils/MemoryStat.hpp"
+#include "3rdParty/depqbf/qdpll.h"
 
 #define NB_SEP_QBF_MC 92
 #define MASK_SHOWRUN_MC ((2 << 13) - 1)
@@ -302,6 +303,43 @@ class QbfCounter : public MethodManager {
     return level;
   }  // getLowestLevel
 
+  bool checkEmptyIntersection(std::vector<Lit> &units) 
+  {
+     bool emptyIntersection=true;
+     for (auto &l : units)
+      emptyIntersection &=m_varBlockLevel[l.var()]==2;
+    return emptyIntersection;
+  }
+  bool QBF_SAT(std::vector<Var> &setOfVar, std::vector<Lit> &unitsLit) {
+    ProblemManagerQbf* simplifiedProblem= m_problem->getConditionedFormula(unitsLit);
+    QDPLL *qdpll = qdpll_create();
+    // add variables for the 2nd level (universal)
+    qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_FORALL, 1);
+    for (auto &v : setOfVar) {
+      if (m_varBlockLevel[v] == 1)
+        qdpll_add(qdpll, v);
+    }
+     qdpll_add (qdpll, 0);
+        qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_FORALL, 2);
+    for (auto &v : setOfVar) {
+      if (m_varBlockLevel[v] == 2)
+        qdpll_add(qdpll, v);
+    }
+         qdpll_add (qdpll, 0);
+
+    // add clauses
+    for (auto &clause : simplifiedProblem->getClauses()) {
+      for (auto &l : clause) {
+        qdpll_add(
+            qdpll, l.sign() ? -(int)l.var() : (int)l.var());
+      }
+     qdpll_add (qdpll, 0);
+    }
+    // solve
+    QDPLLResult res = qdpll_sat(qdpll);
+    qdpll_delete(qdpll);
+    return res == QDPLL_RESULT_SAT;
+  }  // QBF_SAT
   /**
    * Call the CNF formula into a FBDD.
    *
@@ -324,6 +362,11 @@ class QbfCounter : public MethodManager {
       if (!m_solver->isInAssumption(l.var()) && m_isUniversalVar[l.var()])
         return 0;
 
+// call sat if Var(\phi')\cap Var(P) = \emptyset
+    if (checkEmptyIntersection(unitsLit))
+      if (QBF_SAT(setOfVar, unitsLit))
+        return 2^m_freeByLevel[0].size();
+
     m_specs->preUpdate(unitsLit);
 
     // look if we have to update the quantification block level.
@@ -332,24 +375,7 @@ class QbfCounter : public MethodManager {
       m_specs->postUpdate(unitsLit);
       return 1;  // all the variables are assigned
     }
-    int saveLevel = m_levelQuantification, nbFreeUniv = 0;
 
-    assert(level >= m_levelQuantification);
-    if (level > m_levelQuantification) {
-      // for the previous universal block.
-      for (unsigned i = m_levelQuantification + 1; i < level; i++)
-        nbFreeUniv += m_unassignedUnivVarBlock[i];
-
-      // get the free univ variables from the current level
-      if (m_qblocks[level].isUniversal) {
-        nbFreeUniv += m_unassignedUnivVarBlock[level];
-        for (auto &v : setOfVar)
-          if (m_varBlockLevel[v] == level) nbFreeUniv--;
-      }
-
-      // save that we start a new level.
-      m_levelQuantification = level;
-    }
 
     // compute the connected composant
     std::vector<std::vector<Var>> varConnected;
@@ -417,8 +443,7 @@ class QbfCounter : public MethodManager {
       }
     }  // else we have a tautology
 
-    // backtrack.
-    m_levelQuantification = saveLevel;
+
     m_specs->postUpdate(unitsLit);
 
     // update the count regarding the free variables.
