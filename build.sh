@@ -30,6 +30,9 @@ mv lib_static.a lib_glucose.a
 cd $SCRIPT_DIR/3rdParty/bipe/
 ./build.sh -s    
 
+cd $SCRIPT_DIR/3rdParty/depqbf/
+./compile.sh
+
 cd $SCRIPT_DIR
 mkdir -p build
 cd build
