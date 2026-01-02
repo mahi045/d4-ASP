@@ -42,10 +42,18 @@
 #include "src/solvers/WrapperSolver.hpp"
 #include "src/specs/SpecManager.hpp"
 #include "src/utils/MemoryStat.hpp"
+
+extern "C" {
+
+
 #include "3rdParty/depqbf/qdpll.h"
 
+}
+
+
 #define NB_SEP_QBF_MC 92
-#define MASK_SHOWRUN_MC ((2 << 13) - 1)
+//#define MASK_SHOWRUN_MC ((2 << 13) - 1)
+#define MASK_SHOWRUN_MC 0
 #define WIDTH_PRINT_COLUMN_MC 12
 #define MASK_HEADER 1048575
 
@@ -350,7 +358,7 @@ class QbfCounter : public MethodManager {
    * using a DPLL style algorithm with an operation manager.
    */
   mpz::mpz_int compute_(std::vector<Var> &setOfVar, std::ostream &out) {
-    showRun(out);
+    //showRun(out);
     m_nbCallCall++;
     if (!m_solver->solve(setOfVar)) return 0;
 

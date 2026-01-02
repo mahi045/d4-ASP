@@ -7,9 +7,12 @@ SRCS := $(shell find $(SRC_DIRS) -name *.cpp)
 OBJS := $(SRCS:%=$(BUILD_DIR)/%.o)
 DEPS := $(OBJS:.o=.d)
 
-CPPFLAGS ?= -MMD -MP
-LIBS := -Wl,-R../build/ ../build/libd4.a -lboost_program_options -lz -lgmpxx -lgmp 
-INCLUDES := -I../
+CPPFLAGS ?= -MMD -MP -fpermissive
+# on Copernico:
+# module load gcc gcc-runtime 
+LIBS := -Wl,-R../build/  ../build/libd4.a /hpc/groups/users-ai/DASP/d4-ASP/3rdParty/depqbf/libqdpll.a /hpc/groups/users-ai/local/lib/libboost_container.a  /hpc/groups/users-ai/local/lib/libboost_program_options.a -L/hpc/groups/users-ai/local/lib -L/hpc/apps/spack/opt/spack/linux-rocky9-zen4/gcc-11.3.1/gmp-6.2.1-hphd2vf3j2poaad6ryxh5df4ao5psuxw/lib  -lz /hpc/apps/spack/opt/spack/linux-rocky9-zen4/gcc-11.3.1/gmp-6.2.1-hphd2vf3j2poaad6ryxh5df4ao5psuxw/lib/libgmpxx.a /hpc/apps/spack/opt/spack/linux-rocky9-zen4/gcc-11.3.1/gmp-6.2.1-hphd2vf3j2poaad6ryxh5df4ao5psuxw/lib/libgmp.a 
+INCLUDES := -I../ -I/hpc/groups/users-ai/local/include -I/hpc/apps/spack/opt/spack/linux-rocky9-zen4/gcc-11.3.1/gmp-6.2.1-hphd2vf3j2poaad6ryxh5df4ao5psuxw/include
+
 
 s: $(BUILD_DIR)/$(EXEC)
 p: $(BUILD_DIR)/$(EXEC)_profile
