@@ -338,7 +338,7 @@ class QbfCounter : public MethodManager {
     // add variables for the 2nd level (universal)
     qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_FORALL, 1);
     for (auto &v : setOfVar) {
-      std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
+      // std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
       if (m_varBlockLevel[v] == 1)
         qdpll_add(qdpll, v);
     }
@@ -377,9 +377,9 @@ class QbfCounter : public MethodManager {
     m_nbCallCall++;
     if (!m_solver->solve(setOfVar)) return 0;
 
-    for (auto &v : setOfVar)
-      std::cout << "c var " << v << " block level "
-                << m_varBlockLevel[v] << std::endl;
+    // for (auto &v : setOfVar)
+    //   std::cout << "c var " << v << " block level "
+    //             << m_varBlockLevel[v] << std::endl;
     std::vector<Lit> unitsLit;
     m_solver->whichAreUnits(setOfVar, unitsLit);  // collect unit literals
 
