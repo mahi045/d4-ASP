@@ -311,19 +311,34 @@ class QbfCounter : public MethodManager {
     return level;
   }  // getLowestLevel
 
-  bool checkEmptyIntersection(std::vector<Lit> &units) 
+  bool checkEmptyIntersection(std::vector<Var> &vars, std::vector<Lit> &units) 
   {
      bool emptyIntersection=true;
-     for (auto &l : units)
-      emptyIntersection &=m_varBlockLevel[l.var()]==2;
+     for (auto &v : vars)
+       if (m_varBlockLevel[v]==0)
+       { 
+          bool inUnits=false;
+          for (auto &l : units)
+          {
+            inUnits |= (v == l.var());
+            if (inUnits) break;
+          }
+          emptyIntersection &= inUnits;
+       }
+    //  for (auto &l : units)
+    //  {
+    //   std::cout<<"c unit literal "<<l<<" block level "<<m_varBlockLevel[l.var()]<<std::endl;  
+    //   emptyIntersection &=m_varBlockLevel[l.var()]==2;
+    //  }
     return emptyIntersection;
   }
   bool QBF_SAT(std::vector<Var> &setOfVar, std::vector<Lit> &unitsLit) {
-    ProblemManagerQbf* simplifiedProblem= m_problem->getConditionedFormula(unitsLit);
+    ProblemManagerQbf* simplifiedProblem= (ProblemManagerQbf*)m_problem->getConditionedFormula(unitsLit);
     QDPLL *qdpll = qdpll_create();
     // add variables for the 2nd level (universal)
     qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_FORALL, 1);
     for (auto &v : setOfVar) {
+      std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
       if (m_varBlockLevel[v] == 1)
         qdpll_add(qdpll, v);
     }
@@ -362,6 +377,9 @@ class QbfCounter : public MethodManager {
     m_nbCallCall++;
     if (!m_solver->solve(setOfVar)) return 0;
 
+    for (auto &v : setOfVar)
+      std::cout << "c var " << v << " block level "
+                << m_varBlockLevel[v] << std::endl;
     std::vector<Lit> unitsLit;
     m_solver->whichAreUnits(setOfVar, unitsLit);  // collect unit literals
 
@@ -371,9 +389,15 @@ class QbfCounter : public MethodManager {
         return 0;
 
 // call sat if Var(\phi')\cap Var(P) = \emptyset
-    if (checkEmptyIntersection(unitsLit))
+    if (checkEmptyIntersection(setOfVar,unitsLit))
+    {
+      std::cout<<"c QBF_SAT called "<<std::endl;
       if (QBF_SAT(setOfVar, unitsLit))
+      {
+        std::cout<<"c QBF is SAT "<<std::endl;
         return 2^m_freeByLevel[0].size();
+      }
+    }
 
     m_specs->preUpdate(unitsLit);
 
