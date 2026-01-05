@@ -316,15 +316,8 @@ class QbfCounter : public MethodManager {
      bool emptyIntersection=true;
      for (auto &v : vars)
        if (m_varBlockLevel[v]==0)
-       { 
-          bool inUnits=false;
-          for (auto &l : units)
-          {
-            inUnits |= (v == l.var());
-            if (inUnits) break;
-          }
-          emptyIntersection &= inUnits;
-       }
+          emptyIntersection&=m_solver->isInAssumption(v);
+
     //  for (auto &l : units)
     //  {
     //   std::cout<<"c unit literal "<<l<<" block level "<<m_varBlockLevel[l.var()]<<std::endl;  
