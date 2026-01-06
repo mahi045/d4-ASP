@@ -30,6 +30,7 @@ And https://github.com/mahi045/cmodels
 ```
 $ git clone git@github.com:mahi045/cmodels.git
 $ cd cmodels
+$ git checkout qbf
 $ make
 $ cp cmodels /usr/local/bin
 ```
