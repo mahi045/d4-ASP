@@ -25,13 +25,14 @@
 
 namespace d4 {
 
+enum ProblemType { QBF, WQBF, PWQBF };
 class Configuration {
  public:
   MethodName methodName;
   int precision;
   bool isFloat;
   std::string inputName;
-  ProblemInputType problemInputType;
+  ProblemType problemInputType;
 
   ConfigurationPeproc configurationPreproc;
 

@@ -54,11 +54,39 @@ void Parsing::parseNextWeightedLits(BufferRead &in,
   mpz::mpf_float w = in.nextMpf_float();
 
   if (lit > 0)
+  {
     weightLit[lit << 1] = w;
+    weightLit[(lit << 1)+1] = 1-w;
+  }
   else
+  {
     weightLit[((-lit) << 1) + 1] = w;
+    weightLit[((-lit) << 1)] = 1-w;
+
+  }
+
 }  // parseWeightedLit
 
+void Parsing::parseNextWeightedLits(BufferRead &in,
+                                    std::vector<mpz::mpf_float> &weightLit, std::vector<bool> &projectedVars) {
+  int lit = in.nextInt();
+  mpz::mpf_float w = in.nextMpf_float();
+  std::cout << "cp weight lit " << lit << " " << w.convert_to<double>()
+            << std::endl;
+  if (lit > 0)
+  {
+    weightLit[lit << 1] = w;
+    weightLit[(lit << 1)+1] = 1-w;
+    projectedVars[lit] = true;
+  }
+  else
+  {
+    weightLit[((-lit) << 1) + 1] = w;
+    weightLit[((-lit) << 1)] = 1-w;
+    projectedVars[-lit] = true;
+  }
+
+}  // parseWeightedLit
 /**
  * @brief Parse a variable index and a weight and store the result in the given
  * vector.

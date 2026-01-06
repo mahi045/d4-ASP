@@ -1,0 +1,104 @@
+import os, argparse
+import shutil
+from pastasolver.pasta_parser import PastaParser
+from pastasolver.pasta_solver import Pasta
+def get_n_loop_atoms(file_out_cmodels):
+  lines=open(file_out_cmodels,'r').readlines()
+  for line in lines:
+    if line.startswith("The number of loop atoms: "):
+       return int(line.split()[5])
+
+def get_prob(file_out_counter):
+  lines=open(file_out_counter,'r').readlines()
+  line=lines[-1]
+  return float(line.split()[-1])
+
+def call_counter(file):
+  file_qcnf='qcnf_'+file+'.qcnf'
+  file_out='qbfCounter_output_'+file+'.txt'
+  os.system('counter -i {0} --it wqbf > {1}'.format(file_qcnf, file_out))
+  return get_prob(file_out)
+
+def call_pasta(file, query):
+   solver=Pasta(file,query)
+   return solver.inference()
+
+
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument('-i','--i', help='input ASP program', required=True)
+parser.add_argument('-q','--q', help='query', required=False, default=None)
+
+parser.add_argument('-t','--t', help='timeout', default=5000, required=False)
+args = parser.parse_args()
+
+
+
+pasta_parser = PastaParser(args.i, args.q, for_asp_solver=True)
+pasta_parser.parse()
+# f = parser.get_file_handler()
+# program = f.readlines()
+# f.close()
+# program = list(filter(lambda x: x[0]!='#' and not x.startswith('myqueryatom'), program))
+# program_str = ''.join(program)
+# print(program_str)
+
+if args.q is None:
+    pass
+else:
+  file_up=args.i.split('.lp')[0]+'_up.lp'
+  file_lo=args.i.split('.lp')[0]+'_lo.lp'
+  program = pasta_parser.get_asp_program()
+  program = list(filter(lambda x: x[0]!='#' and not x.startswith('myqueryatom'), program))
+  asp='\n'.join(program)
+  f=open(file_up, "w")
+  f.write(asp)
+  f.write('\n')
+  f.write(':- not '+args.q+'.\n')
+  f.close()
+  f=open(file_lo, "w")
+  f.write(asp)
+  f.write('\n')
+  f.write(':- '+args.q+'.\n')
+  f.close()
+  file_weights_up='qcnf_'+file_up+'.qcnf.weights'
+  file_weights_lo='qcnf_'+file_lo+'.qcnf.weights'
+  f=open(file_weights_up, "w")
+  for fact in pasta_parser.probabilistic_facts:
+      f.write(fact+' '+str(pasta_parser.probabilistic_facts[fact])+'\n')
+  f.close()  
+  shutil.copy(file_weights_up,file_weights_lo)     
+  file_up_out_cmodels=file_up+'.cmodels.out'
+  file_lo_out_cmodels=file_lo+'.cmodels.out'
+  os.system('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_up,file_up_out_cmodels))
+  n_loop_atoms_up=get_n_loop_atoms(file_up_out_cmodels)
+  
+  os.system('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_lo,file_lo_out_cmodels))
+  n_loop_atoms_lo=get_n_loop_atoms(file_lo_out_cmodels)
+
+  if n_loop_atoms_up:
+     up_p=call_counter(file_up)
+  else:
+     _,up_p=call_pasta(args.i,args.q)
+  print('Upper probability of query {}: {}'.format(args.q, up_p))
+
+  if n_loop_atoms_lo:
+     lo_p=1-call_counter(file_lo)
+  else:
+     lo_p,_=call_pasta(args.i,args.q)
+
+  print('Lower probability of query {}: {}'.format(args.q, lo_p))
+
+
+# f=open(args.i, "r")
+# fo=open('qcnf_'+args.i+'.qcnf', "a")
+# program = f.readlines()
+# for line in program:
+#     if line.startswith('% '):
+#         els=line.split()
+#         fact=els[1]
+#         prob=float(els[2])
+#         fo.write('c p weight {} {} 0\n'.format(fact, prob))
+# f.close()
+# fo.close()

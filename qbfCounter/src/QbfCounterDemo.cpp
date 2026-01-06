@@ -43,7 +43,13 @@ void qbfCounterDemo(const po::variables_map &vm, ProblemManagerQbf *problem) {
   config.methodName = d4::MethodNameManager::getMethodName("qbf-counter");
 
   config.inputName = vm["input"].as<std::string>();
-  config.problemInputType = d4::ProblemInputTypeManager::getInputType("qbf");
+  //std::cout << vm["input-type"].as<std::string>() << std::endl;
+  if (vm["input-type"].as<std::string>() == "wqbf")
+    config.problemInputType = WQBF;
+  else if (vm["input-type"].as<std::string>() == "pwqbf")
+    config.problemInputType = PWQBF;
+  else
+    config.problemInputType = QBF;
 
   config.cache = parseCacheConfiguration(vm);
   config.branchingHeuristic = parseBranchingHeuristicConfiguration(vm);
@@ -60,13 +66,25 @@ void qbfCounterDemo(const po::variables_map &vm, ProblemManagerQbf *problem) {
   // init the options.
   OptionQbfCounter options(config);
 
+  options.optionProblemInputType = config.problemInputType;
+
   // construct and call the counter regarding if it is MC or WMC.
   std::string outFormat = vm["output-format"].as<std::string>();
 
-  QbfCounter *counter = new QbfCounter(options, problem, std::cout);
-  methodRun = counter;
-  mpz::mpz_int result = counter->run();
-  std::cout << "s " << result << '\n';
-  methodRun = nullptr;
-  delete counter;
+  if (config.problemInputType == WQBF){
+    QbfCounter *counter = new QbfCounter(options, problem, std::cout);
+    methodRun = counter;
+    double result = counter->runW();
+    std::cout << "s " << result << "\n";
+    methodRun = nullptr;
+    delete counter;
+  }
+  else {
+    QbfCounter *counter = new QbfCounter(options, problem, std::cout);
+    methodRun = counter;
+    mpz::mpz_int result = counter->run();
+    std::cout << "s " << result << '\n';
+    methodRun = nullptr;
+    delete counter;
+  }
 }  // counterDemo

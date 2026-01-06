@@ -94,6 +94,12 @@ int main(int argc, char **argv) {
   // TODO: add the preproc.
 
   // count.
+  if (vm.count("input-type") && vm["input-type"].as<std::string>() == "wqcnf")
+    std::cerr << "c [INPUT TYPE] Weighted QBF\n";
+  else 
+    if (vm.count("input-type") &&
+        vm["input-type"].as<std::string>() == "pwqcnf")
+    std::cerr << "c [INPUT TYPE] Projected Weighted QBF\n";
   qbfCounterDemo(vm, static_cast<ProblemManagerQbf *>(initProblem));
 
   return EXIT_SUCCESS;

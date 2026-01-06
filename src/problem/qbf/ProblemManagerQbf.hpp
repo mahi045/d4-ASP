@@ -33,6 +33,7 @@ struct Block {
 class ProblemManagerQbf : public ProblemManager, public CnfMatrix {
  private:
   std::vector<Block> m_qblocks;
+  std::vector<bool> m_projectedVars;
 
  public:
   ProblemManagerQbf();
@@ -51,5 +52,7 @@ class ProblemManagerQbf : public ProblemManager, public CnfMatrix {
   ProblemManager *getConditionedFormula(std::vector<Lit> &units) override;
 
   inline ProblemInputType getProblemType() override { return PB_QBF; }
+
+  inline std::vector<bool> &getProjectedVars() { return m_projectedVars; }
 };
 }  // namespace d4
