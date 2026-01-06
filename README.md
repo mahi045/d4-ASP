@@ -1,6 +1,6 @@
 # QBF counter
 
-## How to compile
+## How to compile
 
 Works only on Linux, as it requires `glibc` https://www.gnu.org/software/libc/
 
@@ -35,7 +35,7 @@ $ make
 $ cp cmodels /usr/local/bin
 ```
 
-## How to use
+## How to use
 
 ```
 $ python d4_ASP.py -i file -q query
