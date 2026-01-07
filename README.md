@@ -2,6 +2,14 @@
 
 ## How to compile
 
+Clone the repository:
+```
+git clone git@github.com:mahi045/d4-ASP.git
+cd d4-ASP
+git submodule init
+git submodule update
+````
+
 Works only on Linux, as it requires `glibc` https://www.gnu.org/software/libc/
 
 Requires the Boost library https://www.boost.org/
