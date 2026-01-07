@@ -98,7 +98,7 @@ int ParserQDimacs::parse_QDIMACS_main(BufferRead &in,
       in.consumeChar();
       in.skipSpace();
       if (in.currentChar() == 'p') {
-        std::cout << "cp parsing control line\n" << in.currentChar();
+        //std::cout << "cp parsing control line\n" << in.currentChar();
       in.consumeChar();
       in.skipSpace();
       if (in.canConsume("weight"))

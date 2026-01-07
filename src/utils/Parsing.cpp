@@ -71,8 +71,8 @@ void Parsing::parseNextWeightedLits(BufferRead &in,
                                     std::vector<mpz::mpf_float> &weightLit, std::vector<bool> &projectedVars) {
   int lit = in.nextInt();
   mpz::mpf_float w = in.nextMpf_float();
-  std::cout << "cp weight lit " << lit << " " << w.convert_to<double>()
-            << std::endl;
+  //std::cout << "cp weight lit " << lit << " " << w.convert_to<double>()
+  //          << std::endl;
   if (lit > 0)
   {
     weightLit[lit << 1] = w;
