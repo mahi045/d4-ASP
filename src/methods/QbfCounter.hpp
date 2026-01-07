@@ -306,8 +306,11 @@ class QbfCounter : public MethodManager {
     assert(vars.size());
     candidate = {};
     for (auto &v : vars)
+    {
+      std::cout<< "v "<<v<<" "<<m_varBlockLevel[v]<<std::endl;
       if (m_varBlockLevel[v] == 0)
         candidate.push_back(v);
+    }
     assert(candidate.size());
   }  // getLowestLevelVariables
 
@@ -338,14 +341,16 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
   bool checkEmptyIntersection(std::vector<Var> &vars, std::vector<Lit> &units) 
   {
      bool emptyIntersection=true;
-     for (int v=1; v<=m_problem->getNbVar(); v++)
+     for (auto &v: vars)
+     {
+          std::cout << v<<" " <<m_varBlockLevel[v]<<std::endl;
        if (m_varBlockLevel[v]==0)
        {
           bool unit=false;
           for (auto &l : units)
             if (l.var()==v)
             {
-              //std::cout <<"lit "<<l<<" is unit for var "<<v<<std::endl;
+              std::cout <<"lit "<<l<<" is unit for var "<<v<<std::endl;
                unit=true;
                break;
             }
@@ -353,6 +358,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
           emptyIntersection&=(unit|| m_solver->isInAssumption(v));
           //std::cout<<"cei var "<<v<<" block level "<<m_varBlockLevel[v]<<" assigned "<<unit<< " ei " << emptyIntersection<<std::endl;  
        }
+      }
 
     //  for (auto &l : units)
     //  {
@@ -364,7 +370,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
   bool checkEmptyIntersectionW(std::vector<Var> &vars, std::vector<Lit> &units) 
   {
      bool emptyIntersection=true;
-     for (int v=1; v<=m_problem->getNbVar(); v++)
+     for (auto &v: vars)
        if (m_varBlockLevel[v]==0 && m_problem->getProjectedVars()[v])
        {
           bool unit=false;
