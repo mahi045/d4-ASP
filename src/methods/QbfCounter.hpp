@@ -607,6 +607,8 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
         std::cout<<"c QBF is SAT "<<std::endl;
         return 2^m_freeByLevel[0].size();
       }
+      else
+        return 0;
     }
 
     m_specs->preUpdate(unitsLit);
@@ -853,7 +855,7 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
   mpz::mpz_int computeDecisionNode(std::vector<Var> &connected,
                                    std::ostream &out) {
     std::vector<Var> candidateVar;
-    getLowestLevelVariables(connected, candidateVar);
+    getLowestLevelVariablesW(connected, candidateVar);
 
     ListLit lits;
     m_heuristic->selectLitSet(candidateVar, m_currentPrioritySet, lits);
