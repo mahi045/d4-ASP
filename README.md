@@ -45,6 +45,8 @@ $ cp cmodels /usr/local/bin
 
 ## How to use
 
+To compute the probabilities from a PASP
+
 ```
 $ python d4_ASP.py -i file -q query
 ```
@@ -54,4 +56,15 @@ E.g.
 
 ```
 $ python d4_ASP.py -i ex1pc.lp -q "q0"
+```
+
+To compute the number of AS from an ASP
+
+```
+$ python d4_ASP.py -i file -c mc
+```
+
+E.g.
+```
+$ python d4_ASP.py -i ex1.lp -c mc
 ```
