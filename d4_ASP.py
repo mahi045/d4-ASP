@@ -23,6 +23,14 @@ def call_pasta(file, query):
    solver=Pasta(file,query)
    return solver.inference()
 
+def call_d4(file):
+  file_qcnf='qcnf_'+file+'.qcnf'
+  file_out='D4_output_'+file+'.txt'
+  file_weights=file_qcnf+'.d4.weights'
+  file_projection=file_qcnf+'.d4.projection'
+  print('d4 {0} -mc -wFile {1} -fpv {2} > {3}'.format(file_qcnf,file_weights,file_projection,file_out))
+  os.system('d4 {0} -mc -wFile {1} -fpv {2} > {3}'.format(file_qcnf,file_weights,file_projection,file_out))
+  return get_prob(file_out)
 
 
 
@@ -52,41 +60,45 @@ else:
   program = pasta_parser.get_asp_program()
   program = list(filter(lambda x: x[0]!='#' and not x.startswith('myqueryatom'), program))
   asp='\n'.join(program)
-  f=open(file_up, "w")
-  f.write(asp)
-  f.write('\n')
-  f.write(':- not '+args.q+'.\n')
-  f.close()
-  f=open(file_lo, "w")
-  f.write(asp)
-  f.write('\n')
-  f.write(':- '+args.q+'.\n')
-  f.close()
+  fu=open(file_up, "w")
+  fu.write(asp)
+  fu.write('\n')
+  fu.write(':- not '+args.q+'.\n')
+  fu.close()
+  fl=open(file_lo, "w")
+  fl.write(asp)
+  fl.write('\n')
+  fl.write(':- '+args.q+'.\n')
+  fl.close()
   file_weights_up='qcnf_'+file_up+'.qcnf.weights'
   file_weights_lo='qcnf_'+file_lo+'.qcnf.weights'
-  f=open(file_weights_up, "w")
+  print(file_weights_up)
+  fw=open(file_weights_up, "w")
   for fact in pasta_parser.probabilistic_facts:
-      f.write(fact+' '+str(pasta_parser.probabilistic_facts[fact])+'\n')
-  f.close()  
+      fw.write(fact+' '+str(pasta_parser.probabilistic_facts[fact])+'\n')
+  fw.close()  
   shutil.copy(file_weights_up,file_weights_lo)     
   file_up_out_cmodels=file_up+'.cmodels.out'
   file_lo_out_cmodels=file_lo+'.cmodels.out'
+  print("Program for upper probability")
   os.system('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_up,file_up_out_cmodels))
   n_loop_atoms_up=get_n_loop_atoms(file_up_out_cmodels)
-  
+  print("Program for lower probability")
   os.system('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_lo,file_lo_out_cmodels))
   n_loop_atoms_lo=get_n_loop_atoms(file_lo_out_cmodels)
 
   if n_loop_atoms_up:
      up_p=call_counter(file_up)
   else:
-     _,up_p=call_pasta(args.i,args.q)
+     up_p=call_d4(file_up)
+     #_,up_p=call_pasta(args.i,args.q)
   print('Upper probability of query {}: {}'.format(args.q, up_p))
 
   if n_loop_atoms_lo:
      lo_p=1-call_counter(file_lo)
   else:
-     lo_p,_=call_pasta(args.i,args.q)
+     lo_p=call_d4(file_lo)
+     #lo_p,_=call_pasta(args.i,args.q)
 
   print('Lower probability of query {}: {}'.format(args.q, lo_p))
 
