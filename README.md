@@ -2,6 +2,14 @@
 
 ## How to compile
 
+Clone the repository:
+```
+git clone git@github.com:mahi045/d4-ASP.git
+cd d4-ASP
+git submodule init
+git submodule update
+````
+
 Works only on Linux, as it requires `glibc` https://www.gnu.org/software/libc/
 
 Requires the Boost library https://www.boost.org/
@@ -37,6 +45,8 @@ $ cp cmodels /usr/local/bin
 
 ## How to use
 
+To compute the probabilities from a PASP
+
 ```
 $ python d4_ASP.py -i file -q query
 ```
@@ -46,4 +56,15 @@ E.g.
 
 ```
 $ python d4_ASP.py -i ex1pc.lp -q "q0"
+```
+
+To compute the number of AS from an ASP
+
+```
+$ python d4_ASP.py -i file -c mc
+```
+
+E.g.
+```
+$ python d4_ASP.py -i ex1.lp -c mc
 ```

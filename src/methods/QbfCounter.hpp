@@ -306,8 +306,11 @@ class QbfCounter : public MethodManager {
     assert(vars.size());
     candidate = {};
     for (auto &v : vars)
+    {
+     // std::cout<< "v "<<v<<" "<<m_varBlockLevel[v]<<std::endl;
       if (m_varBlockLevel[v] == 0)
         candidate.push_back(v);
+    }
     assert(candidate.size());
   }  // getLowestLevelVariables
 
@@ -338,14 +341,16 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
   bool checkEmptyIntersection(std::vector<Var> &vars, std::vector<Lit> &units) 
   {
      bool emptyIntersection=true;
-     for (int v=1; v<=m_problem->getNbVar(); v++)
+     for (auto &v: vars)
+     {
+       //   std::cout << v<<" " <<m_varBlockLevel[v]<<std::endl;
        if (m_varBlockLevel[v]==0)
        {
           bool unit=false;
           for (auto &l : units)
             if (l.var()==v)
             {
-              //std::cout <<"lit "<<l<<" is unit for var "<<v<<std::endl;
+           //   std::cout <<"lit "<<l<<" is unit for var "<<v<<std::endl;
                unit=true;
                break;
             }
@@ -353,6 +358,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
           emptyIntersection&=(unit|| m_solver->isInAssumption(v));
           //std::cout<<"cei var "<<v<<" block level "<<m_varBlockLevel[v]<<" assigned "<<unit<< " ei " << emptyIntersection<<std::endl;  
        }
+      }
 
     //  for (auto &l : units)
     //  {
@@ -364,7 +370,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
   bool checkEmptyIntersectionW(std::vector<Var> &vars, std::vector<Lit> &units) 
   {
      bool emptyIntersection=true;
-     for (int v=1; v<=m_problem->getNbVar(); v++)
+     for (auto &v: vars)
        if (m_varBlockLevel[v]==0 && m_problem->getProjectedVars()[v])
        {
           bool unit=false;
@@ -625,7 +631,8 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
       if (QBF_SAT(setOfVar, unitsLit))
       {
         std::cout<<"c QBF is SAT "<<std::endl;
-        return 2^m_freeByLevel[0].size();
+        //std::cout<< std::to_string(2^m_freeByLevel[0].size()) << std::endl;
+        return 1;
       }
       else
         return 0;
@@ -646,7 +653,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
     std::vector<Var> freeVariable;
     int nbComponent = m_specs->computeConnectedComponent(varConnected, setOfVar,
                                                          freeVariable);
-
+   out<< "nbComponent "<< nbComponent<<std::endl;
     // catch the free variables.
     mpz::mpz_int scaleExist = 1;
     unsigned count[m_nbBlock] = {0};
@@ -741,15 +748,15 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
     // for (auto &v : setOfVar)
     //   out << "c var " << v << " block level "
     //             << m_varBlockLevel[v] << std::endl;
-    for (auto &l : unitsLit)
-      out << "c unit literal "<<l<<" block level "<<m_varBlockLevel[l.var()]<<std::endl;
+    // for (auto &l : unitsLit)
+    //   out << "c unit literal "<<l<<" block level "<<m_varBlockLevel[l.var()]<<std::endl;
     double scaleWeight=1.0;
     for (auto &l : unitsLit)
     {
        if (m_problem->getProjectedVars()[l.var()])
        {
           scaleWeight*=m_problem->getWeightLit(l).convert_to<double>();
-          out<<"c unit literal "<<l<<" weight "<<m_problem->getWeightLit(l).convert_to<double>()<<" scaleWeight "<<scaleWeight<<std::endl;
+         // out<<"c unit literal "<<l<<" weight "<<m_problem->getWeightLit(l).convert_to<double>()<<" scaleWeight "<<scaleWeight<<std::endl;
        }
     }
     // the universal part cannot propagate unit literals (UNSAT).
