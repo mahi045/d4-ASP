@@ -59,6 +59,8 @@ class SpecManager {
   virtual void showTrail(std::ostream &out) = 0;
   virtual int getNbOccurrence(Lit l) = 0;
   virtual int getNbVariable() = 0;
+  virtual void getCurrentClauses(std::vector<unsigned> &idxClauses,
+                         std::vector<Var> &component) = 0;
 
   virtual ProblemInputType getProblemInputType() = 0;
   virtual void printSpecInformation(std::ostream &out) {}
