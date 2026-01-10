@@ -70,6 +70,7 @@ class QbfCounter : public MethodManager {
   bool optReversePolarity;
 
   unsigned m_nbCallCall;
+  unsigned m_nqbfCall;
   unsigned m_nbSplit;
   unsigned m_nbDecisionNode;
   unsigned m_optCached;
@@ -259,6 +260,7 @@ class QbfCounter : public MethodManager {
     out << "c \033[1m\033[31mStatistics \033[0m\n";
     out << "c \033[33mCompilation Information\033[0m\n";
     out << "c Number of recursive call: " << m_nbCallCall << "\n";
+    out << "c Number of QBF solver call: " << m_nqbfCall << "\n";
     out << "c Number of split formula: " << m_nbSplit << "\n";
     out << "c Number of decision: " << m_nbDecisionNode << "\n";
     out << "c\n";
@@ -340,6 +342,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
 
   bool checkEmptyIntersection(std::vector<Var> &vars, std::vector<Lit> &units) 
   {
+    //  print_assignment();
      bool emptyIntersection=true;
      for (auto &v: vars)
      {
@@ -347,15 +350,15 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
        if (m_varBlockLevel[v]==0)
        {
           bool unit=false;
-          for (auto &l : units)
-            if (l.var()==v)
-            {
-           //   std::cout <<"lit "<<l<<" is unit for var "<<v<<std::endl;
-               unit=true;
-               break;
-            }
-
-          emptyIntersection&=(unit|| m_solver->isInAssumption(v));
+          // for (auto &l : units)
+          //   if (l.var()==v)
+          //   {
+          //  //   std::cout <<"lit "<<l<<" is unit for var "<<v<<std::endl;
+          //      unit=true;
+          //      break;
+          //   }
+          emptyIntersection &= m_specs->varIsAssigned(v);
+          // emptyIntersection&=(unit|| m_solver->isInAssumption(v));
           //std::cout<<"cei var "<<v<<" block level "<<m_varBlockLevel[v]<<" assigned "<<unit<< " ei " << emptyIntersection<<std::endl;  
        }
       }
@@ -374,15 +377,16 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
        if (m_varBlockLevel[v]==0 && m_problem->getProjectedVars()[v])
        {
           bool unit=false;
-          for (auto &l : units)
-            if (l.var()==v)
-            {
-              //std::cout <<"lit "<<l<<" is unit for var "<<v<<std::endl;
-               unit=true;
-               break;
-            }
-
-          emptyIntersection&=(unit|| m_solver->isInAssumption(v));
+          // for (auto &l : units)
+          //   if (l.var()==v)
+          //   {
+          //     //std::cout <<"lit "<<l<<" is unit for var "<<v<<std::endl;
+          //      unit=true;
+          //      break;
+          //   }
+          // Mahi: simply check whether the variable is assigned or not
+          emptyIntersection &= m_specs->varIsAssigned(v);
+          // emptyIntersection&=(unit|| m_solver->isInAssumption(v));
           //std::cout<<"cei var "<<v<<" block level "<<m_varBlockLevel[v]<<" assigned "<<unit<< " ei " << emptyIntersection<<std::endl;  
        }
 
@@ -400,15 +404,24 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
        if (m_varBlockLevel[v]==0)
       {
           bool unit=false;
-          for (auto &l : unitsLit)
-            if (l.var()==v)
-            {
-               unit=true;
-               break;
-            }
+          // for (auto &l : unitsLit)
+          //   if (l.var()==v)
+          //   {
+          //      unit=true;
+          //      break;
+          //   }
+          unit = m_specs->varIsAssigned(v);
           allAssigned&=unit;
      }
      return allAssigned;
+  }
+  void print_assignment()
+  {
+    for (unsigned i = 0; i < m_nbBlock; i++) {
+      for (auto &v : m_qblocks[i].variables) {
+        std::cout << "c level: " << i << " var: " << v << " " << m_specs->varIsAssigned(v) << std::endl;
+      }
+    }
   }
   bool clauseSat(std::vector<Lit> &clause, std::vector<Var> &setOfVar, std::vector<Lit> &unitsLit)
   {
@@ -453,40 +466,50 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
   bool QBF_SAT(std::vector<Var> &setOfVar, std::vector<Lit> &unitsLit) {
     ProblemManagerQbf* simplifiedProblem= (ProblemManagerQbf*)m_problem->getConditionedFormula(unitsLit);
     QDPLL *qdpll = qdpll_create();
+    // print_assignment();
    // std::ofstream outfile("debug_qbf.cnf");
     std::stringstream sq;
+    // it is a sanity check
+    // std::cout << "Component: " << std::endl;
+    // for (auto &v: setOfVar) {
+    //   std::cout << v << " " << " is assigned? " << m_specs->varIsAssigned(v) << std::endl;
+    // }
+    // std::cout << std::endl;
     // add variables for the 2nd level (universal)
     if (allProgramVarsAssigned(setOfVar, unitsLit))
     {
    //   std::cout<<"c all program vars assigned "<<std::endl;
       sq << "a ";
       qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_FORALL, 1);
-      for (auto &v : setOfVar) {
+      for (auto &v : m_qblocks[1].variables) {
+        // the level =1 variables are universal
         // std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
-        if (m_varBlockLevel[v] == 1)
+        // if (m_varBlockLevel[v] == 1) {
+          assert(!m_specs->varIsAssigned(v));
           qdpll_add(qdpll, v);
           sq << v << " ";
+        // }
       }
       sq << "0\n";
       qdpll_add (qdpll, 0);
           qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, 2);
       sq << "e ";
-      for (auto &v : setOfVar) 
-        if (m_varBlockLevel[v] == 2)
+      for (auto &v : setOfVar) {
+        if (m_varBlockLevel[v] == 2 && !m_specs->varIsAssigned(v)) 
         {
           qdpll_add(qdpll, v);
           sq << v << " ";
         }
-          qdpll_add (qdpll, 0);
-          sq << "0\n";
+      }
+      qdpll_add (qdpll, 0);
+      sq << "0\n";
     }
     else 
-   {
+    {
       sq << "e ";
      // std::cout<<"c some program vars unassigned "<<std::endl;
           qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, 1);
-      for (int v=1; v<=simplifiedProblem->getNbVar(); v++) {
-        bool unit=false;
+      for (auto &v : setOfVar) {
           // for (auto &l : unitsLit)
           //   if (l.var()==v)
           //   {
@@ -494,93 +517,135 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
           //      break;
           //   }
        //std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
-        if (m_varBlockLevel[v] == 0 && !unit)
-{          qdpll_add(qdpll, v);
+        if (m_varBlockLevel[v] == 0 && !m_specs->varIsAssigned(v)) {          
+          qdpll_add(qdpll, v);
        //std::cout<<"c var "<<v<<std::endl;
           sq << v << " ";
-}
+        }
       }
       qdpll_add (qdpll, 0);
       sq << "0\n";
       sq << "a ";
       qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_FORALL, 2);
-      for (int v=1; v<=simplifiedProblem->getNbVar(); v++)  {
+      for (auto &v : m_qblocks[1].variables) {
+        // Mahi: level 1 atoms are universal
         // std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
-        if (m_varBlockLevel[v] == 1)
-      {
+        // if (m_varBlockLevel[v] == 1)
+        // {
           qdpll_add(qdpll, v);
           sq << v << " ";
-    }
+        // }
       }
       qdpll_add (qdpll, 0);
       sq << "0\n";
-      sq << "e ";
-          qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, 3);
-      for (int v=1; v<=simplifiedProblem->getNbVar(); v++) {
-        if (m_varBlockLevel[v] == 2)
-        {
-          qdpll_add(qdpll, v);
-          sq << v << " ";
-        }
-      }
-          qdpll_add (qdpll, 0);
-          sq << "0\n";
+      
+      // for (int v=1; v<=simplifiedProblem->getNbVar(); v++) {
+      //   if (m_varBlockLevel[v] == 2)
+      //   {
+      //     qdpll_add(qdpll, v);
+      //     sq << v << " ";
+      //   }
+      // }
+          std::vector<Var> candidate_var;
+          candidate_var.clear();
+          candidate_var.resize(0);
+          for (auto &v : setOfVar) {
+            if (m_varBlockLevel[v] == 2 && !m_specs->varIsAssigned(v)) {
+              candidate_var.push_back(v);
+              // qdpll_add(qdpll, v);
+              // sq << v << " ";
+            }
+          }
+          if (!candidate_var.empty()) {
+            sq << "e ";
+            qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, 3);
+            for (auto &v : candidate_var) {
+                qdpll_add(qdpll, v);
+                sq << v << " ";
+            }
+            qdpll_add (qdpll, 0);
+            sq << "0\n";
+          }
     }
 
     std::stringstream sc;
     int c=0;
     // add clauses
-    for (auto &clause : simplifiedProblem->getClauses()) {
-      std::vector<Lit> cl=simplify(clause, unitsLit);
-      if (cl.size() == 0) continue;
+    std::vector<unsigned> idxCls;
+    idxCls.resize(0);
+    idxCls.clear();
+    m_specs->getCurrentClauses(idxCls, setOfVar); // it will return all clauses in the current component
+    for (auto &idx: idxCls) {
+      auto cl = m_specs->getClause(idx);
+      bool empty = true;
       for (auto &l : cl) {
-        //std::cout<<l<<" ";
-        // bool unit=false;
-        //   for (auto &lu : unitsLit)
-        //     if (l==lu)
-        //     {
-        //        unit=true;
-        //        break;
-        //     }
-        //     else if (l==~lu)
-        //     {
-        //        continue
-        //     }
-        // if (!unit)
+        if (!m_specs->varIsAssigned(l.var())) {
           sc<< (l.sign() ? -(int)l.var() : (int)l.var()) << " ";
-        qdpll_add(
-            qdpll, l.sign() ? -(int)l.var() : (int)l.var());
+          qdpll_add(
+              qdpll, l.sign() ? -(int)l.var() : (int)l.var());
+          empty = false;
+        }
       }
-      //std::cout<<std::endl;
-      c++;
-
-     qdpll_add (qdpll, 0);
-      sc << "0\n";
+      if (!empty) {
+        qdpll_add (qdpll, 0);
+        sc << "0\n";
+      }
     }
-    std::vector<Lit> assum=m_solver->getAssumption();
-    //std::cout<<"c adding assumptions "<<assum.size()<<std::endl;
-    for(int i=0; i<assum.size(); i++ )
-      {
-        c++;
-        Lit l=assum[i];
-   // std::cout<<"c adding assumption "<<l<<std::endl;
-        sc<< (l.sign() ? -(int)l.var() : (int)l.var()) << " 0\n";
-      qdpll_add(
-            qdpll, l.sign() ? -(int)l.var() : (int)l.var());
-            qdpll_add (qdpll, 0);
-      }
+    // the following loop add the simplified program
+    // for (auto &clause : simplifiedProblem->getClauses()) {
+    //   std::vector<Lit> cl=simplify(clause, unitsLit);
+    //   if (cl.size() == 0) continue;
+    //   for (auto &l : cl) {
+    //     //std::cout<<l<<" ";
+    //     // bool unit=false;
+    //     //   for (auto &lu : unitsLit)
+    //     //     if (l==lu)
+    //     //     {
+    //     //        unit=true;
+    //     //        break;
+    //     //     }
+    //     //     else if (l==~lu)
+    //     //     {
+    //     //        continue
+    //     //     }
+    //     // if (!unit)
+    //       sc<< (l.sign() ? -(int)l.var() : (int)l.var()) << " ";
+    //     qdpll_add(
+    //         qdpll, l.sign() ? -(int)l.var() : (int)l.var());
+    //   }
+    //   //std::cout<<std::endl;
+    //   c++;
 
-    //std::cout<<"c adding units "<< unitsLit.size()<<std::endl;
-    for(int i=0; i<unitsLit.size(); i++ )
-      {
-        c++;
-        Lit l=unitsLit[i];
-    //std::cout<<"c adding unit literal "<<l<<std::endl;
-        sc<< (l.sign() ? -(int)l.var() : (int)l.var()) << " 0\n";
-      qdpll_add(
-            qdpll, l.sign() ? -(int)l.var() : (int)l.var());
-            qdpll_add (qdpll, 0);
-      }
+    //  qdpll_add (qdpll, 0);
+    //   sc << "0\n";
+    // }
+    // Mahi: from my understanding, there is no need add the assumptions and unit propagations
+    // assumptions added here
+    //   std::vector<Lit> assum=m_solver->getAssumption();
+  //   //std::cout<<"c adding assumptions "<<assum.size()<<std::endl;
+  //   for(int i=0; i<assum.size(); i++ )
+  //     {
+  //       c++;
+  //       Lit l=assum[i];
+  //  // std::cout<<"c adding assumption "<<l<<std::endl;
+  //       sc<< (l.sign() ? -(int)l.var() : (int)l.var()) << " 0\n";
+  //     qdpll_add(
+  //           qdpll, l.sign() ? -(int)l.var() : (int)l.var());
+  //           qdpll_add (qdpll, 0);
+  //     }
+
+  //   //std::cout<<"c adding units "<< unitsLit.size()<<std::endl;
+  //   for(int i=0; i<unitsLit.size(); i++ )
+  //     {
+  //       c++;
+  //       Lit l=unitsLit[i];
+  //   //std::cout<<"c adding unit literal "<<l<<std::endl;
+  //       sc<< (l.sign() ? -(int)l.var() : (int)l.var()) << " 0\n";
+  //     qdpll_add(
+  //           qdpll, l.sign() ? -(int)l.var() : (int)l.var());
+  //           qdpll_add (qdpll, 0);
+  //     }
+    // assumptions + unit prop: end
     // solve
     QDPLLResult res = qdpll_sat(qdpll);
     qdpll_delete(qdpll);
@@ -624,10 +689,15 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
       if (!m_solver->isInAssumption(l.var()) && m_isUniversalVar[l.var()])
         return 0;
 
+    m_specs->preUpdate(unitsLit);
+
+    // look if we have to update the quantification block level.
+
 // call sat if Var(\phi')\cap Var(P) = \emptyset
     if (checkEmptyIntersection(setOfVar,unitsLit))
     {
       std::cout<<"c QBF_SAT called "<<std::endl;
+      m_nqbfCall+=1;
       if (QBF_SAT(setOfVar, unitsLit))
       {
         std::cout<<"c QBF is SAT "<<std::endl;
@@ -638,14 +708,11 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
         return 0;
     }
 
-    m_specs->preUpdate(unitsLit);
-
-    // look if we have to update the quantification block level.
     int level = getLowestLevel(setOfVar);
     if (level == -1) {
       m_specs->postUpdate(unitsLit);
       return 1;  // all the variables are assigned
-    }
+    } 
 
 
     // compute the connected composant
