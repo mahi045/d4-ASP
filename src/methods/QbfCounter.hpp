@@ -313,7 +313,7 @@ class QbfCounter : public MethodManager {
       if (m_varBlockLevel[v] == 0)
         candidate.push_back(v);
     }
-    assert(candidate.size());
+    // assert(candidate.size());
   }  // getLowestLevelVariables
 
 void getLowestLevelVariablesW(std::vector<Var> &vars,
@@ -463,6 +463,20 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
     // }
     return result;
   }
+  bool isVarAssigned(std::vector<Lit> &unitsLit, Var v)
+  {
+    if (m_solver->isInAssumption(v)) 
+      return true;
+    bool unit = false;
+    for (auto &l : unitsLit)
+      if (l.var() == v)
+      {
+        unit = true;
+        break;
+      }
+    return unit;
+  }
+
   bool QBF_SAT(std::vector<Var> &setOfVar, std::vector<Lit> &unitsLit) {
     ProblemManagerQbf* simplifiedProblem= (ProblemManagerQbf*)m_problem->getConditionedFormula(unitsLit);
     QDPLL *qdpll = qdpll_create();
@@ -701,11 +715,16 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
       if (QBF_SAT(setOfVar, unitsLit))
       {
         std::cout<<"c QBF is SAT "<<std::endl;
+        m_specs->postUpdate(unitsLit);
         //std::cout<< std::to_string(2^m_freeByLevel[0].size()) << std::endl;
         return 1;
       }
-      else
+      else {
+        std::cout<<"c QBF is UNSAT "<<std::endl;
+        m_specs->postUpdate(unitsLit);
+        //std::cout<< std::to_string(2^m_freeByLevel[0].size()) << std::endl;
         return 0;
+      }
     }
 
     int level = getLowestLevel(setOfVar);
@@ -950,6 +969,10 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
                                    std::ostream &out) {
     std::vector<Var> candidateVar;
     getLowestLevelVariables(connected, candidateVar);
+    if (candidateVar.size() == 0) {
+      mpz::mpz_int cnt = compute_(connected, out);
+      return cnt;
+    }
 
     ListLit lits;
     m_heuristic->selectLitSet(candidateVar, m_currentPrioritySet, lits);
@@ -976,7 +999,7 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
     // unsave the fact that an universal variable has been assigned
     if (m_isUniversalVar[x.var()])
       m_unassignedUnivVarBlock[m_varBlockLevel[x.var()]]++;
-   
+    // std::cout << "Var " << x.var() << " " << pos << " " << neg << std::endl;
     if (m_varBlockLevel[x.var()] == 0) return pos + neg;
 
     // return the correct count regarding if we consider univ or exist.
