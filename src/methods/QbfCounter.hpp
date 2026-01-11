@@ -42,6 +42,7 @@
 #include "src/solvers/WrapperSolver.hpp"
 #include "src/specs/SpecManager.hpp"
 #include "src/utils/MemoryStat.hpp"
+#include <unordered_set>
 
 extern "C" {
 
@@ -71,6 +72,8 @@ class QbfCounter : public MethodManager {
 
   unsigned m_nbCallCall;
   unsigned m_nqbfCall;
+  unsigned sat_qbfCall;
+  unsigned unsat_qbfCall;
   unsigned m_nbSplit;
   unsigned m_nbDecisionNode;
   unsigned m_optCached;
@@ -261,6 +264,8 @@ class QbfCounter : public MethodManager {
     out << "c \033[33mCompilation Information\033[0m\n";
     out << "c Number of recursive call: " << m_nbCallCall << "\n";
     out << "c Number of QBF solver call: " << m_nqbfCall << "\n";
+    out << "c Number of SAT QBF call: " << sat_qbfCall << "\n";
+    out << "c Number of UNSAT QBF call: " << unsat_qbfCall << "\n";
     out << "c Number of split formula: " << m_nbSplit << "\n";
     out << "c Number of decision: " << m_nbDecisionNode << "\n";
     out << "c\n";
@@ -490,6 +495,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
     // }
     // std::cout << std::endl;
     // add variables for the 2nd level (universal)
+    std::unordered_set<Var> component(setOfVar.begin(), setOfVar.end());
     if (allProgramVarsAssigned(setOfVar, unitsLit))
     {
    //   std::cout<<"c all program vars assigned "<<std::endl;
@@ -531,7 +537,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
           //      break;
           //   }
        //std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
-        if (m_varBlockLevel[v] == 0 && !m_specs->varIsAssigned(v)) {          
+        if (m_varBlockLevel[v] == 0 && (component.find(v) != component.end() && !m_specs->varIsAssigned(v)) ) {          
           qdpll_add(qdpll, v);
        //std::cout<<"c var "<<v<<std::endl;
           sq << v << " ";
@@ -593,7 +599,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
       auto cl = m_specs->getClause(idx);
       bool empty = true;
       for (auto &l : cl) {
-        if (!m_specs->varIsAssigned(l.var())) {
+        if (component.find(l.var()) != component.end() && !m_specs->varIsAssigned(l.var())) {
           sc<< (l.sign() ? -(int)l.var() : (int)l.var()) << " ";
           qdpll_add(
               qdpll, l.sign() ? -(int)l.var() : (int)l.var());
@@ -716,12 +722,14 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
       {
         std::cout<<"c QBF is SAT "<<std::endl;
         m_specs->postUpdate(unitsLit);
+        sat_qbfCall += 1;
         //std::cout<< std::to_string(2^m_freeByLevel[0].size()) << std::endl;
         return 1;
       }
       else {
         std::cout<<"c QBF is UNSAT "<<std::endl;
         m_specs->postUpdate(unitsLit);
+        unsat_qbfCall += 1;
         //std::cout<< std::to_string(2^m_freeByLevel[0].size()) << std::endl;
         return 0;
       }
