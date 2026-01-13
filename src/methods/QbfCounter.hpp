@@ -716,11 +716,11 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
 // call sat if Var(\phi')\cap Var(P) = \emptyset
     if (checkEmptyIntersection(setOfVar,unitsLit))
     {
-      std::cout<<"c QBF_SAT called "<<std::endl;
+     //std::cout<<"c QBF_SAT called "<<std::endl;
       m_nqbfCall+=1;
       if (QBF_SAT(setOfVar, unitsLit))
       {
-        std::cout<<"c QBF is SAT "<<std::endl;
+        //std::cout<<"c QBF is SAT "<<std::endl;
         m_specs->postUpdate(unitsLit);
         sat_qbfCall += 1;
         //std::cout<< std::to_string(2^m_freeByLevel[0].size()) << std::endl;
@@ -747,7 +747,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
     std::vector<Var> freeVariable;
     int nbComponent = m_specs->computeConnectedComponent(varConnected, setOfVar,
                                                          freeVariable);
-   out<< "nbComponent "<< nbComponent<<std::endl;
+   //out<< "nbComponent "<< nbComponent<<std::endl;
     // catch the free variables.
     mpz::mpz_int scaleExist = 1;
     unsigned count[m_nbBlock] = {0};
@@ -820,13 +820,13 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
 
 double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
     //showRun(out);
-    out << "c computeW_ called "<<std::endl;
+    //out << "c computeW_ called "<<std::endl;
     // for (auto &v : setOfVar)
     //   out << "c var " << v << " block level "
     //             << m_varBlockLevel[v] << std::endl;
     m_nbCallCall++;
     if (!m_solver->solve(setOfVar)) 
-    { out << "c computeW_ UNSAT returned 0 "<<std::endl;
+    { //out << "c computeW_ UNSAT returned 0 "<<std::endl;
       return 0;
     }
 
@@ -838,7 +838,7 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
     //             << m_varBlockLevel[v] << std::endl;
     std::vector<Lit> unitsLit;
     m_solver->whichAreUnits(setOfVar, unitsLit);  // collect unit literals
-    out << "c units literals "<<std::endl;
+    //out << "c units literals "<<std::endl;
     // for (auto &v : setOfVar)
     //   out << "c var " << v << " block level "
     //             << m_varBlockLevel[v] << std::endl;
@@ -861,10 +861,10 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
 // call sat if Var(\phi')\cap Var(P) = \emptyset
     if (checkEmptyIntersectionW(setOfVar,unitsLit))
     {
-      std::cout<<"c QBF_SAT called "<<std::endl;
+      //std::cout<<"c QBF_SAT called "<<std::endl;
       if (QBF_SAT(setOfVar, unitsLit))
       {
-        std::cout<<"c QBF is SAT "<<std::endl;
+        //std::cout<<"c QBF is SAT "<<std::endl;
         return scaleWeight;
       }
       else 
@@ -879,7 +879,7 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
     int level = getLowestLevel(setOfVar);
     if (level == -1) {
       m_specs->postUpdate(unitsLit);
-      out << "c computeW_ all vars assigned returned 1.0 "<<std::endl;
+      //out << "c computeW_ all vars assigned returned 1.0 "<<std::endl;
       return scaleWeight;  // all the variables are assigned
     }
     double result = 1;
@@ -932,12 +932,12 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
                                         : NULL_CACHE_ENTRY_W;
         if (cacheActivated && cb.defined){
           tmpCount = (double) cb.getValue();
-        out<< "tmpCount cache"<<tmpCount<<std::endl;
+        //out<< "tmpCount cache"<<tmpCount<<std::endl;
       }
         else {
           // recursive call
           tmpCount = computeDecisionNodeW(connected, out);
-        out<< "tmpCount "<<tmpCount<<std::endl;
+        //out<< "tmpCount "<<tmpCount<<std::endl;
           if (cacheActivated) m_cache_w->addInCache(cb, tmpCount);
         }
 /*
@@ -1058,14 +1058,14 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
 
     if (m_varBlockLevel[x.var()] == 0) 
     {
-      std::cout<<"c weight lit "<<x<<" "<<(m_problem->getWeightLit(x)).convert_to<double>()<<" neg "<<(m_problem->getWeightLit(~x)).convert_to<double>()<<std::endl;
-      std::cout<<"pos "<<pos<<" neg "<<neg<<std::endl;
+      //std::cout<<"c weight lit "<<x<<" "<<(m_problem->getWeightLit(x)).convert_to<double>()<<" neg "<<(m_problem->getWeightLit(~x)).convert_to<double>()<<std::endl;
+      //std::cout<<"pos "<<pos<<" neg "<<neg<<std::endl;
       double res;
       // if (m_problem->getProjectedVars()[x.var()])
       //    res=(m_problem->getWeightLit(x)).convert_to<double>() * pos + (m_problem->getWeightLit(~x)).convert_to<double>() * neg;
       // else
          res= pos + neg;    
-      std::cout<<"c weight result "<<res<<std::endl;
+      //std::cout<<"c weight result "<<res<<std::endl;
     return res;
     }
     if (m_isUniversalVar[x.var()]) return pos * neg;
