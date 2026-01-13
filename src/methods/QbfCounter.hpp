@@ -491,7 +491,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
     // it is a sanity check
     // std::cout << "Component: " << std::endl;
     // for (auto &v: setOfVar) {
-    //   std::cout << v << " " << " is assigned? " << m_specs->varIsAssigned(v) << std::endl;
+    //   std::cout << v << " " << " is assigned? " << m_specs->varIsAssigned(v) << " ";
     // }
     // std::cout << std::endl;
     // add variables for the 2nd level (universal)
@@ -515,7 +515,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
           qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, 2);
       sq << "e ";
       for (auto &v : setOfVar) {
-        if (m_varBlockLevel[v] == 2 && !m_specs->varIsAssigned(v)) 
+        if (m_varBlockLevel[v] == 2 && (component.find(v) != component.end() && !m_specs->varIsAssigned(v))) 
         {
           qdpll_add(qdpll, v);
           sq << v << " ";
