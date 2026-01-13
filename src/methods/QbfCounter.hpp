@@ -328,7 +328,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
     for (auto &v : vars)
       if (m_problem->getProjectedVars()[v])
         candidate.push_back(v);
-    assert(candidate.size());
+    //assert(candidate.size());
   }  // getLowestLevelVariables
 
   /**
@@ -694,7 +694,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
     m_nbCallCall++;
     if (!m_solver->solve(setOfVar))
     {
-      out<<"c compute_ UNSAT returned 0 "<<std::endl;
+      //out<<"c compute_ UNSAT returned 0 "<<std::endl;
       return 0;
     }
 
@@ -727,7 +727,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
         return 1;
       }
       else {
-        std::cout<<"c QBF is UNSAT "<<std::endl;
+        //std::cout<<"c QBF is UNSAT "<<std::endl;
         m_specs->postUpdate(unitsLit);
         unsat_qbfCall += 1;
         //std::cout<< std::to_string(2^m_freeByLevel[0].size()) << std::endl;
@@ -862,13 +862,18 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
     if (checkEmptyIntersectionW(setOfVar,unitsLit))
     {
       //std::cout<<"c QBF_SAT called "<<std::endl;
+      m_nqbfCall+=1;
       if (QBF_SAT(setOfVar, unitsLit))
       {
         //std::cout<<"c QBF is SAT "<<std::endl;
+        m_specs->postUpdate(unitsLit);
+        sat_qbfCall += 1;
         return scaleWeight;
       }
       else 
       {
+        m_specs->postUpdate(unitsLit);
+        unsat_qbfCall += 1;
         return 0.0;
       }
     }
@@ -1027,13 +1032,17 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
                                    std::ostream &out) {
     std::vector<Var> candidateVar;
     getLowestLevelVariablesW(connected, candidateVar);
-    out << "computeDecisionNodeW"<<std::endl;
+    //out << "computeDecisionNodeW"<<std::endl;
+    if (candidateVar.size() == 0) {
+      double sum = computeW_(connected, out);
+      return sum;
+    }
     ListLit lits;
     m_heuristic->selectLitSet(candidateVar, m_currentPrioritySet, lits);
     assert(lits.size() == 1);
 
     Lit x = lits[0];
-    out << "selected literal "<<x<<std::endl;
+    //out << "selected literal "<<x<<std::endl;
     m_nbDecisionNode++;
 
     // save the fact that an universal variable has been assigned
@@ -1043,12 +1052,12 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
     // count on the formula when x is assigned true and false.
     m_solver->pushAssumption(x);
     double pos = computeW_(connected, out), neg = 0;
-    out<< "pos "<<pos<<std::endl;
+    //out<< "pos "<<pos<<std::endl;
     m_solver->popAssumption();
     if (!m_isUniversalVar[x.var()] || pos != 0) {
       m_solver->pushAssumption(~x);
       neg = computeW_(connected, out);
-      out<< "neg "<<neg<<std::endl;
+      //out<< "neg "<<neg<<std::endl;
       m_solver->popAssumption();
     }
 
