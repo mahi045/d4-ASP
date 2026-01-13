@@ -1,0 +1,68 @@
+p cnf 25 66
+e 1 2 3 4 5 6 7 8 0
+a 9 10 11 12 13 0
+e 14 15 16 17 18 19 20 21 22 23 24 25 0
+1 2 0 c a0 v na0
+3 4 0 c a1 v na1
+1 - 6 0 c a0 v -w
+2 -6 0 c na0 v -w
+3 -6 0 c a1 v -w
+4 -6 0 c na1 v -w
+5 -3 -2 0 c w1 v -a1 v -na0
+5 2 4 0 c w1 v na0 v na1
+6 -5 0 c w v -w1
+-1 -2 6 0 c -a0 v -na0 v w
+-2 -1 6 0 c -na0 v -a0 v w
+-3 -4 6 0 c -a1 v -na1 v w
+-4 -3 6 0 c -na1 v -a1 v w
+-6 5 0 c -w v w1
+6 0 c w
+5 7 8 0 c -w1 v cc1 v cc2
+-7 3 0 c -cc1 v a1
+-7 2 0 c -cc1 v na0
+-3 -2 7 0 c -a1 v -na0 v cc1
+-5 7 8 0 c -w1 v cc1 v cc2
+-7 4 0 c -cc1 v na1
+-7 2 0 c -cc1 v na0
+-4 -2 7 c -na1 v -na0 v cc1
+-9 3 0 c -a1' v a1
+-10 6 0 c -w'v w
+-11 5 0 c -w1' v w1
+-12 4 0 c -na1' v na1
+-13 2 0 c -na0' v na0
+-13 -10 0 c na0' v -w'
+-9 - 11 0 c a1' v -w'
+12 -10 0 c na1' v -w'
+11 -9 -13 0 c w1' v -a1' v -na0'
+11 -13 -4 0 c w1' v -na0' v -na1'
+10 -11 0 c w' v -w1'
+14 15 16 17 18 19 20 21 22 23 24 25 0 c f1 v f2 v f3 v f4 v f5 v g v c1 v c2 v c3 v c4 v c5 v c6
+-14 9 0 c -f1 v a1'
+-14 -3 0 c -f1 v -a1
+-15 10 0 c -f2 v w'
+-15 -6 0 c -f2 v -w
+-16 11 0 c -f3 v w1'
+-16 -5 0 c -f3 v -w1
+-17 12 0 c -f4 v na1'
+-17 -4 0 c -f4 v -na1
+-18 13 0 c -f5 v na0'
+-18 -2 0 c -f5 v -na0
+-19 -3 9 0 c -g v -a1 v a1'
+-19 -6 10 0 c -g v -w v w'
+-19 -5 11 0 c -g v -w1 v w1'
+-19 -4 12 0 c -g v -na1 v na1'
+-19 -2 13 0 c -g v -na0 v na0'
+-20 13 0 c -c1 v -na0'
+-20 10 0 c -c1 v w'
+-21 10 0 c -c2 v w'
+-21 -9 0 c -c2 v -a1'
+-22 10 0 c -c3 v w'
+-22 -12 0 c -c3 v -na1'
+-23 -5 0 c -c4 v -w1
+-23 9 0 c -c4 v  a1'
+-23 13 0 c -c4 v na0'
+-24 -5 0 c -c5 v -w1
+-24 12 0 c -c5 v  na1'
+-24 13 0 c -c5 v na0'
+-25 -10 0 c -c6 v -w'
+-25 11 0 c -c6 v w1'
