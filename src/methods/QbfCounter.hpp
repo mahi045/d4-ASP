@@ -526,27 +526,40 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
     }
     else 
     {
-      sq << "e ";
-     // std::cout<<"c some program vars unassigned "<<std::endl;
-          qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, 1);
-      for (auto &v : setOfVar) {
-          // for (auto &l : unitsLit)
-          //   if (l.var()==v)
-          //   {
-          //      unit=true;
-          //      break;
-          //   }
-       //std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
-        if (m_varBlockLevel[v] == 0 && (component.find(v) != component.end() && !m_specs->varIsAssigned(v)) ) {          
-          qdpll_add(qdpll, v);
-       //std::cout<<"c var "<<v<<std::endl;
-          sq << v << " ";
+      std::vector<Var> candidate_var;
+      candidate_var.clear();
+      unsigned level = 1;
+      for (auto &v : setOfVar)
+      {
+        if (m_varBlockLevel[v] == 0 && (component.find(v) != component.end() && !m_specs->varIsAssigned(v))) {
+          candidate_var.push_back(v);
         }
       }
-      qdpll_add (qdpll, 0);
-      sq << "0\n";
+      if (!candidate_var.empty()) {
+        sq << "e ";
+      // std::cout<<"c some program vars unassigned "<<std::endl;
+            qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, level);
+        level += 1;
+        for (auto &v : candidate_var) {
+            // for (auto &l : unitsLit)
+            //   if (l.var()==v)
+            //   {
+            //      unit=true;
+            //      break;
+            //   }
+        //std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
+          // if (m_varBlockLevel[v] == 0 && (component.find(v) != component.end() && !m_specs->varIsAssigned(v)) ) {          
+            qdpll_add(qdpll, v);
+        //std::cout<<"c var "<<v<<std::endl;
+            sq << v << " ";
+          // }
+        }
+        qdpll_add (qdpll, 0);
+        sq << "0\n";
+      }
       sq << "a ";
-      qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_FORALL, 2);
+      qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_FORALL, level);
+      level += 1;
       for (auto &v : m_qblocks[1].variables) {
         // Mahi: level 1 atoms are universal
         // std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
@@ -566,11 +579,10 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
       //     sq << v << " ";
       //   }
       // }
-          std::vector<Var> candidate_var;
           candidate_var.clear();
           candidate_var.resize(0);
           for (auto &v : setOfVar) {
-            if (m_varBlockLevel[v] == 2 && !m_specs->varIsAssigned(v)) {
+            if (m_varBlockLevel[v] == 2 && (component.find(v) != component.end() && !m_specs->varIsAssigned(v))) {
               candidate_var.push_back(v);
               // qdpll_add(qdpll, v);
               // sq << v << " ";
@@ -578,7 +590,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
           }
           if (!candidate_var.empty()) {
             sq << "e ";
-            qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, 3);
+            qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, level);
             for (auto &v : candidate_var) {
                 qdpll_add(qdpll, v);
                 sq << v << " ";
@@ -858,6 +870,7 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
       if (!m_solver->isInAssumption(l.var()) && m_isUniversalVar[l.var()])
         return 0;
 
+    m_specs->preUpdate(unitsLit);
 // call sat if Var(\phi')\cap Var(P) = \emptyset
     if (checkEmptyIntersectionW(setOfVar,unitsLit))
     {
@@ -878,7 +891,7 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
       }
     }
 
-    m_specs->preUpdate(unitsLit);
+    // m_specs->preUpdate(unitsLit);
 
     // look if we have to update the quantification block level.
     int level = getLowestLevel(setOfVar);
