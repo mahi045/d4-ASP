@@ -29,6 +29,9 @@
 #include "src/methods/QbfCounter.hpp"
 #include "src/options/methods/OptionQbfCounter.hpp"
 
+#include <boost/multiprecision/cpp_int.hpp>
+#include <boost/multiprecision/gmp.hpp>
+namespace mpz = boost::multiprecision;
 extern d4::MethodManager *methodRun;
 
 using namespace d4;
