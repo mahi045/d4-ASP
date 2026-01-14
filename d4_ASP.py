@@ -58,6 +58,8 @@ def call_d4(file):
   file_projection=file_qcnf+'.d4.projection'
   print('d4 {0} -mc -wFile {1} -fpv {2} > {3}'.format(file_qcnf,file_weights,file_projection,file_out))
   #os.system('d4 {0} -mc -wFile {1} -fpv {2} > {3}'.format(file_qcnf,file_weights,file_projection,file_out))
+  # todo:
+  # check how to pass weights and projection files to d4
   os.system('d4 {0} -mc > {1}'.format(file_qcnf,file_out))
   return get_prob(file_out)
 
