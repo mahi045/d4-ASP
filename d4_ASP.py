@@ -34,6 +34,13 @@ def call_pasta(file, query):
    solver=Pasta(file,query)
    return solver.inference()
 
+def call_external_counter(file, counter):
+   print("Using external model counter: {}".format(counter))
+   if counter=="d4":
+       return call_d4(file)
+   else:
+       return call_ganak(file)
+   
 def call_d4(file):
   file_qcnf='qcnf_'+file+'.qcnf'
   file_out='D4_output_'+file+'.txt'
@@ -44,12 +51,18 @@ def call_d4(file):
   os.system('d4 {0} -mc > {1}'.format(file_qcnf,file_out))
   return get_prob(file_out)
 
-
+def call_ganak(file):
+  file_qcnf='qcnf_'+file+'.qcnf'
+  file_out='Ganak_output_'+file+'.txt'
+  print('ganak --mode 1 {0}> {1}'.format(file_qcnf,file_out))
+  os.system('ganak --mode 1 {0}> {1}'.format(file_qcnf,file_out))
+  return get_prob(file_out)
 
 parser = argparse.ArgumentParser()
 parser.add_argument('-i','--i', help='input ASP program', required=True)
 parser.add_argument('-c','--c', help='counting AS', required=False, default= "pasp")
 parser.add_argument('-q','--q', help='query', required=False, default=None)
+parser.add_argument('-e','--e', help='external model counter', required=False, default="d4")
 
 parser.add_argument('-t','--t', help='timeout', default=5000, required=False)
 args = parser.parse_args()
@@ -113,14 +126,14 @@ else:
       if n_loop_atoms_up:
          up_p=call_counter(file_up)
       else:
-         up_p=call_d4(file_up)
+         up_p=call_external_counter(file_up, args.e)
          #_,up_p=call_pasta(args.i,args.q)
       print('Upper probability of query {}: {}'.format(args.q, up_p))
 
       if n_loop_atoms_lo:
          lo_p=1-call_counter(file_lo)
       else:
-         lo_p=call_d4(file_lo)
+         lo_p=call_external_counter(file_lo, args.e)
          #lo_p,_=call_pasta(args.i,args.q)
 
       print('Lower probability of query {}: {}'.format(args.q, lo_p))
