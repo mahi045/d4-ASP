@@ -56,11 +56,12 @@ def call_d4(file):
   file_out='D4_output_'+file+'.txt'
   file_weights=file_qcnf+'.d4.weights'
   file_projection=file_qcnf+'.d4.projection'
-  print('d4 {0} -mc -wFile {1} -fpv {2} > {3}'.format(file_qcnf,file_weights,file_projection,file_out))
+  print('d4 {0} -mc -wFile={1} -fpv={2} > {3}'.format(file_qcnf,file_weights,file_projection,file_out))
+  os.system('d4 {0} -mc -wFile={1} -fpv={2} > {3}'.format(file_qcnf,file_weights,file_projection,file_out))
   #os.system('d4 {0} -mc -wFile {1} -fpv {2} > {3}'.format(file_qcnf,file_weights,file_projection,file_out))
   # todo:
   # check how to pass weights and projection files to d4
-  os.system('d4 {0} -mc > {1}'.format(file_qcnf,file_out))
+  # os.system('d4 {0} -mc > {1}'.format(file_qcnf,file_out))
   return get_prob(file_out)
 
 def call_ganak(file):
@@ -177,7 +178,7 @@ else:
       if n_loop_atoms_lo:
          lo_p=1-call_counter(file_lo)
       else:
-         lo_p=call_external_counter(file_lo, args.e)
+         lo_p=1-call_external_counter(file_lo, args.e)
          #lo_p,_=call_pasta(args.i,args.q)
 
       print('Lower probability of query {}: {}'.format(args.q, lo_p))
