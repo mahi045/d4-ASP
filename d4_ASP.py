@@ -56,7 +56,7 @@ def call_d4(file):
   file_out='D4_output_'+file+'.txt'
   file_weights=file_qcnf+'.d4.weights'
   file_projection=file_qcnf+'.d4.projection'
-  print('d4 {0} -mc -wFile={1} -fpv={2} > {3}'.format(file_qcnf,file_weights,file_projection,file_out))
+  #print('d4 {0} -mc -wFile={1} -fpv={2} > {3}'.format(file_qcnf,file_weights,file_projection,file_out))
   os.system('d4 {0} -mc -wFile={1} -fpv={2} > {3}'.format(file_qcnf,file_weights,file_projection,file_out))
   #os.system('d4 {0} -mc -wFile {1} -fpv {2} > {3}'.format(file_qcnf,file_weights,file_projection,file_out))
   # todo:
@@ -67,12 +67,12 @@ def call_d4(file):
 def call_ganak(file):
   file_qcnf='qcnf_'+file+'.qcnf'
   file_out='Ganak_output_'+file+'.txt'
-  print("sed -n '/^c.p.show/!p' {0}|ganak --mode 1 > {1}".format(file_qcnf,file_out))
+  # print("sed -n '/^c.p.show/!p' {0}|ganak --mode 1 > {1}".format(file_qcnf,file_out))
   # todo:
    # currently removing lines on projected variables because ganak   
    # does not seem to support them
-  os.system("sed -n '/^c.p.show/!p' {0}|ganak --mode 1 > {1}".format(file_qcnf,file_out))
-  # os.system('ganak --mode 1 {0}> {1}'.format(file_qcnf,file_out))
+  # os.system("sed -n '/^c.p.show/!p' {0}|ganak --mode 1 > {1}".format(file_qcnf,file_out))
+  os.system('ganak --mode 1 {0}> {1}'.format(file_qcnf,file_out))
   return get_prob_ganak(file_out)
 
 def call_external_counter_mc(file, counter):
@@ -85,7 +85,7 @@ def call_external_counter_mc(file, counter):
 def call_d4_mc(file):
   file_qcnf='qcnf_'+file+'.qcnf'
   file_out='D4_output_'+file+'.txt'
-  print('d4 {0} -mc > {1}'.format(file_qcnf,file_out))
+  # print('d4 {0} -mc > {1}'.format(file_qcnf,file_out))
   #os.system('d4 {0} -mc -wFile {1} -fpv {2} > {3}'.format(file_qcnf,file_weights,file_projection,file_out))
   os.system('d4 {0} -mc > {1}'.format(file_qcnf,file_out))
   return get_count(file_out)
@@ -99,7 +99,7 @@ def call_ganak_mc(file):
   # currently removing lines on projected variables because ganak 
   # does not seem to support them
 
-  print("sed -n '/^c.p.weight/!p'  {0}  | sed -n '/^c.t.pwmc/!p' | sed -n '/^c.p.show/!p' | ganak --mode 0 1> {1}".format(file_qcnf,file_out))
+  # print("sed -n '/^c.p.weight/!p'  {0}  | sed -n '/^c.t.pwmc/!p' | sed -n '/^c.p.show/!p' | ganak --mode 0 1> {1}".format(file_qcnf,file_out))
   os.system("sed -n '/^c.p.weight/!p'  {0}  | sed -n '/^c.t.pwmc/!p' | sed -n '/^c.p.show/!p' | ganak --mode 0 1> {1}".format(file_qcnf,file_out))
   return get_count_ganak(file_out)
 
