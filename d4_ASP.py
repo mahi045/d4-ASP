@@ -103,6 +103,11 @@ def call_ganak_mc(file):
   os.system("sed -n '/^c.p.weight/!p'  {0}  | sed -n '/^c.t.pwmc/!p' | sed -n '/^c.p.show/!p' | ganak --mode 0 1> {1}".format(file_qcnf,file_out))
   return get_count_ganak(file_out)
 
+def compute_weight(file):
+    line=open(file,'r').readline()
+    weight=float(line.strip())
+    return weight
+
 parser = argparse.ArgumentParser()
 parser.add_argument('-i','--i', help='input ASP program', required=True)
 parser.add_argument('-c','--c', help='counting AS', required=False, default= "pasp")
@@ -163,22 +168,26 @@ else:
       file_lo_out_cmodels=file_lo+'.cmodels.out'
       print("Program for upper probability")
       os.system('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_up,file_up_out_cmodels))
+      print('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_up,file_up_out_cmodels))
       n_loop_atoms_up=get_n_loop_atoms(file_up_out_cmodels)
       print("Program for lower probability")
       os.system('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_lo,file_lo_out_cmodels))
+      print('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_lo,file_lo_out_cmodels))
       n_loop_atoms_lo=get_n_loop_atoms(file_lo_out_cmodels)
+      eliminatedweight_lo=compute_weight("qcnf_"+file_lo+".qcnf.eliminated_weight")
+      eliminatedweight_up=compute_weight("qcnf_"+file_up+".qcnf.eliminated_weight")
 
       if n_loop_atoms_up:
-         up_p=call_counter(file_up)
+         up_p=call_counter(file_up)*eliminatedweight_up
       else:
-         up_p=call_external_counter(file_up, args.e)
+         up_p=call_external_counter(file_up, args.e)*eliminatedweight_up
          #_,up_p=call_pasta(args.i,args.q)
       print('Upper probability of query {}: {}'.format(args.q, up_p))
 
       if n_loop_atoms_lo:
-         lo_p=1-call_counter(file_lo)
+         lo_p=1-call_counter(file_lo,)*eliminatedweight_lo
       else:
-         lo_p=1-call_external_counter(file_lo, args.e)
+         lo_p=1-call_external_counter(file_lo, args.e)*eliminatedweight_lo
          #lo_p,_=call_pasta(args.i,args.q)
 
       print('Lower probability of query {}: {}'.format(args.q, lo_p))
