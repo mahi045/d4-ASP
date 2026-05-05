@@ -73,6 +73,7 @@ class QbfCounter : public MethodManager {
   unsigned m_nbCallCall;
   unsigned m_nqbfCall;
   unsigned sat_qbfCall;
+  double qbf_time;
   unsigned unsat_qbfCall;
   unsigned m_nbSplit;
   unsigned m_nbDecisionNode;
@@ -266,6 +267,7 @@ class QbfCounter : public MethodManager {
     out << "c Number of QBF solver call: " << m_nqbfCall << "\n";
     out << "c Number of SAT QBF call: " << sat_qbfCall << "\n";
     out << "c Number of UNSAT QBF call: " << unsat_qbfCall << "\n";
+    out << "c QBF solving time: " << qbf_time << "\n";
     out << "c Number of split formula: " << m_nbSplit << "\n";
     out << "c Number of decision: " << m_nbDecisionNode << "\n";
     out << "c\n";
@@ -748,11 +750,14 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
     {
      //std::cout<<"c QBF_SAT called "<<std::endl;
       m_nqbfCall+=1;
+      auto qbf_start = std::chrono::steady_clock::now();
       if (QBF_SAT(setOfVar, unitsLit))
       {
         //std::cout<<"c QBF is SAT "<<std::endl;
         m_specs->postUpdate(unitsLit);
         sat_qbfCall += 1;
+        auto qbf_end = std::chrono::steady_clock::now();
+        qbf_time += std::chrono::duration_cast<std::chrono::milliseconds>(qbf_end - qbf_start).count();
         //std::cout<< std::to_string(2^m_freeByLevel[0].size()) << std::endl;
         return 1;
       }
@@ -760,9 +765,12 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
         //std::cout<<"c QBF is UNSAT "<<std::endl;
         m_specs->postUpdate(unitsLit);
         unsat_qbfCall += 1;
+        auto qbf_end = std::chrono::steady_clock::now();
+        qbf_time += std::chrono::duration_cast<std::chrono::milliseconds>(qbf_end - qbf_start).count();
         //std::cout<< std::to_string(2^m_freeByLevel[0].size()) << std::endl;
         return 0;
       }
+      
     }
 
     int level = getLowestLevel(setOfVar);
