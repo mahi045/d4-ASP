@@ -43,6 +43,7 @@
 #include "src/specs/SpecManager.hpp"
 #include "src/utils/MemoryStat.hpp"
 #include <unordered_set>
+#include <unordered_map>
 
 extern "C" {
 
@@ -106,6 +107,8 @@ class QbfCounter : public MethodManager {
   std::vector<unsigned> m_varBlockLevel;
   std::vector<unsigned> m_unassignedUnivVarBlock;
   std::vector<Block> m_qblocks;
+  QDPLL *base_qdpll = nullptr;
+  std::unordered_map<unsigned, int> clause_id_map;
 
  public:
   /**
@@ -1141,6 +1144,60 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
         (warmStart && !m_solver->warmStart(29, 11, setOfVar, m_out))) {
       return 0;
     }
+    // prepare the QBF formula (incremental use)
+    std::vector<unsigned> idxCls;
+    idxCls.resize(0);
+    m_specs->getCurrentClauses(idxCls, setOfVar);
+    int newVar = m_specs->getNbVariable();
+    for (auto &idx: idxCls) {
+      auto cl = m_specs->getClause(idx);
+      clause_id_map[idx] = newVar++;
+    }
+
+    base_qdpll = qdpll_create();
+    qdpll_new_scope_at_nesting (base_qdpll, QDPLL_QTYPE_EXISTS, 1);
+    // qdpll_add (base_qdpll, 0);
+
+    for (auto &v : m_qblocks[0].variables) {
+      qdpll_add(base_qdpll, v);
+    }
+
+    for (const auto& element : clause_id_map) {
+      // selector variables are existential at level 0
+      qdpll_add(base_qdpll, element.second);
+    }
+    qdpll_add (base_qdpll, 0);
+    // level 1 is universal variables
+    qdpll_new_scope_at_nesting (base_qdpll, QDPLL_QTYPE_FORALL, 2);
+    // qdpll_add (base_qdpll, 0);
+
+    for (auto &v : m_qblocks[1].variables) {
+      qdpll_add(base_qdpll, v);
+    }
+    qdpll_add (base_qdpll, 0);
+    // level 2 is existential variables
+    qdpll_new_scope_at_nesting (base_qdpll, QDPLL_QTYPE_EXISTS, 3);
+
+    for (auto &v : m_qblocks[2].variables) {
+      qdpll_add(base_qdpll, v);
+    }
+    qdpll_add (base_qdpll, 0);
+    std::stringstream sc;
+    for (auto &idx: idxCls) {
+      auto cl = m_specs->getClause(idx);
+      for (auto &l : cl) {
+        qdpll_add(base_qdpll, l.sign() ? -(int)l.var() : (int)l.var());
+        sc<< (l.sign() ? -(int)l.var() : (int)l.var()) << " ";
+      }
+      qdpll_add(base_qdpll, clause_id_map[idx]);
+      sc<< clause_id_map[idx] << " 0\n";
+      qdpll_add (base_qdpll, 0);
+      
+    }
+
+    std::cout << sc.str();
+    
+    // prepared the QBF formula
 
     m_levelQuantification = -1;
     return compute_(setOfVar, out);
