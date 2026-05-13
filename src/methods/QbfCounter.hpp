@@ -1148,13 +1148,17 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
     std::vector<unsigned> idxCls;
     idxCls.resize(0);
     m_specs->getCurrentClauses(idxCls, setOfVar);
-    int newVar = m_specs->getNbVariable();
+    int newVar = m_specs->getNbVariable() + 1;
     for (auto &idx: idxCls) {
-      auto cl = m_specs->getClause(idx);
+      // auto cl = m_specs->getClause(idx);
       clause_id_map[idx] = newVar++;
+      // std::cout << idx << " " << clause_id_map[idx] << std::endl;
     }
 
     base_qdpll = qdpll_create();
+    qdpll_configure(base_qdpll, "--dep-man=simple");
+    qdpll_configure(base_qdpll, "--incremental-use");
+
     qdpll_new_scope_at_nesting (base_qdpll, QDPLL_QTYPE_EXISTS, 1);
     // qdpll_add (base_qdpll, 0);
 
@@ -1183,19 +1187,21 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
     }
     qdpll_add (base_qdpll, 0);
     std::stringstream sc;
+    int sel;
     for (auto &idx: idxCls) {
       auto cl = m_specs->getClause(idx);
       for (auto &l : cl) {
         qdpll_add(base_qdpll, l.sign() ? -(int)l.var() : (int)l.var());
-        sc<< (l.sign() ? -(int)l.var() : (int)l.var()) << " ";
+        // sc<< (l.sign() ? -(int)l.var() : (int)l.var()) << " ";
       }
-      qdpll_add(base_qdpll, clause_id_map[idx]);
-      sc<< clause_id_map[idx] << " 0\n";
+      sel = clause_id_map.at(idx);
+      qdpll_add(base_qdpll, sel);
+      // sc<< sel << " 0\n"; 
       qdpll_add (base_qdpll, 0);
       
     }
 
-    std::cout << sc.str();
+    // std::cout << sc.str();
     
     // prepared the QBF formula
 
