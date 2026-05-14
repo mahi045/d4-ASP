@@ -507,34 +507,48 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
    //   std::cout<<"c all program vars assigned "<<std::endl;
       if (debug)
         sq << "a ";
-      qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_FORALL, 1);
+      // qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_FORALL, 1);
+      for (auto &v : m_qblocks[0].variables) {
+        // the level =1 variables are universal
+        // std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
+        // if (m_varBlockLevel[v] == 1) {
+          assert(m_specs->varIsAssigned(v));
+          if (m_specs->varIsAssigned(v)) {
+            if (m_specs->litIsAssignedToTrue(Lit::makeLit(v, false)))
+              qdpll_assume (base_qdpll, v);
+            else
+              qdpll_assume (base_qdpll, -v);
+          }
+        // }
+      }
       for (auto &v : m_qblocks[1].variables) {
         // the level =1 variables are universal
         // std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
         // if (m_varBlockLevel[v] == 1) {
           assert(!m_specs->varIsAssigned(v));
-          qdpll_add(qdpll, v);
-          if (debug)
-            sq << v << " ";
+          // qdpll_add(qdpll, v);
+          // if (debug)
+          //   sq << v << " ";
         // }
       }
       if (debug)
         sq << "0\n";
-      qdpll_add (qdpll, 0);
-          qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, 2);
+      // qdpll_add (qdpll, 0);
+      //     qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, 2);
       if (debug)
         sq << "e ";
       for (auto &v : setOfVar) {
-        if (m_varBlockLevel[v] == 2 && (component.find(v) != component.end() && !m_specs->varIsAssigned(v))) 
+        if (m_varBlockLevel[v] == 2 && (component.find(v) != component.end() && m_specs->varIsAssigned(v))) 
         {
-          qdpll_add(qdpll, v);
-          if (debug)
-            sq << v << " ";
+          if (m_specs->litIsAssignedToTrue(Lit::makeLit(v, false)))
+            qdpll_assume(base_qdpll, v);
+          else
+            qdpll_assume(base_qdpll, -v);
         }
       }
-      qdpll_add (qdpll, 0);
-      if (debug)
-        sq << "0\n";
+      // qdpll_add (qdpll, 0);
+      // if (debug)
+      //   sq << "0\n";
     }
     else 
     {
@@ -543,8 +557,12 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
       unsigned level = 1;
       for (auto &v : setOfVar)
       {
-        if (m_varBlockLevel[v] == 0 && (component.find(v) != component.end() && !m_specs->varIsAssigned(v))) {
-          candidate_var.push_back(v);
+        if (m_varBlockLevel[v] == 0 && (component.find(v) != component.end() && m_specs->varIsAssigned(v))) {
+          // candidate_var.push_back(v);
+          if (m_specs->litIsAssignedToTrue(Lit::makeLit(v, false)))
+            qdpll_assume(base_qdpll, v);
+          else
+            qdpll_assume(base_qdpll, -v);
         }
       }
       if (!candidate_var.empty()) {
@@ -574,19 +592,19 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
       }
       if (debug)
         sq << "a ";
-      qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_FORALL, level);
-      level += 1;
-      for (auto &v : m_qblocks[1].variables) {
-        // Mahi: level 1 atoms are universal
-        // std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
-        // if (m_varBlockLevel[v] == 1)
-        // {
-          qdpll_add(qdpll, v);
-          if (debug)
-            sq << v << " ";
-        // }
-      }
-      qdpll_add (qdpll, 0);
+      // qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_FORALL, level);
+      // level += 1;
+      // for (auto &v : m_qblocks[1].variables) {
+      //   // Mahi: level 1 atoms are universal
+      //   // std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
+      //   // if (m_varBlockLevel[v] == 1)
+      //   // {
+      //     qdpll_add(qdpll, v);
+      //     if (debug)
+      //       sq << v << " ";
+      //   // }
+      // }
+      // qdpll_add (qdpll, 0);
       if (debug)
         sq << "0\n";
       
@@ -600,8 +618,12 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
           candidate_var.clear();
           // candidate_var.resize(0);
           for (auto &v : setOfVar) {
-            if (m_varBlockLevel[v] == 2 && (component.find(v) != component.end() && !m_specs->varIsAssigned(v))) {
-              candidate_var.push_back(v);
+            if (m_varBlockLevel[v] == 2 && (component.find(v) != component.end() && m_specs->varIsAssigned(v))) {
+              // candidate_var.push_back(v);
+              if (m_specs->litIsAssignedToTrue(Lit::makeLit(v, false)))
+                qdpll_assume(base_qdpll, v);
+              else
+                qdpll_assume(base_qdpll, -v);
               // qdpll_add(qdpll, v);
               // sq << v << " ";
             }
@@ -628,24 +650,36 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
     idxCls.resize(0);
     idxCls.clear();
     m_specs->getCurrentClauses(idxCls, setOfVar); // it will return all clauses in the current component
-    for (auto &idx: idxCls) {
-      auto cl = m_specs->getClause(idx);
-      bool empty = true;
-      for (auto &l : cl) {
-        if (component.find(l.var()) != component.end() && !m_specs->varIsAssigned(l.var())) {
-          if (debug)
-            sc<< (l.sign() ? -(int)l.var() : (int)l.var()) << " ";
-          qdpll_add(
-              qdpll, l.sign() ? -(int)l.var() : (int)l.var());
-          empty = false;
+    // it is the earlier implementation
+    // for (auto &idx: idxCls) {
+    //   auto cl = m_specs->getClause(idx);
+    //   bool empty = true;
+    //   for (auto &l : cl) {
+    //     if (component.find(l.var()) != component.end() && !m_specs->varIsAssigned(l.var())) {
+    //       if (debug)
+    //         sc<< (l.sign() ? -(int)l.var() : (int)l.var()) << " ";
+    //       qdpll_add(
+    //           qdpll, l.sign() ? -(int)l.var() : (int)l.var());
+    //       empty = false;
+    //     }
+    //   }
+    //   if (!empty) {
+    //     qdpll_add (qdpll, 0);
+    //     if (debug)
+    //       sc << "0\n";
+    //   }
+    // }
+    // it is the earlier implementation: END
+    std::unordered_set<unsigned> idxSet(idxCls.begin(), idxCls.end());
+
+    for (const auto &[key, value] : clause_id_map) {
+        if (idxSet.count(key)) {
+          qdpll_assume(base_qdpll, -value);
+        } else {
+          qdpll_assume(base_qdpll, value);
         }
-      }
-      if (!empty) {
-        qdpll_add (qdpll, 0);
-        if (debug)
-          sc << "0\n";
-      }
     }
+
     // the following loop add the simplified program
     // for (auto &clause : simplifiedProblem->getClauses()) {
     //   std::vector<Lit> cl=simplify(clause, unitsLit);
@@ -703,9 +737,10 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
     // assumptions + unit prop: end
     // solve
     auto qbf_start = std::chrono::steady_clock::now();
-    QDPLLResult res = qdpll_sat(qdpll);
+    QDPLLResult res = qdpll_sat(base_qdpll);
     auto qbf_end = std::chrono::steady_clock::now();
     qbf_time += std::chrono::duration_cast<std::chrono::milliseconds>(qbf_end - qbf_start).count();
+    qdpll_reset(base_qdpll);
     qdpll_delete(qdpll);
     //outfile << "p cnf " << simplifiedProblem->getNbVar() << " "
     //  << c << "\n"<< sq.str();
