@@ -512,7 +512,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
         // the level =1 variables are universal
         // std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
         // if (m_varBlockLevel[v] == 1) {
-          assert(m_specs->varIsAssigned(v));
+          // assert(m_specs->varIsAssigned(v));
           if (m_specs->varIsAssigned(v)) {
             if (m_specs->litIsAssignedToTrue(Lit::makeLit(v, false)))
               qdpll_assume (base_qdpll, v);
@@ -537,8 +537,8 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
       //     qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, 2);
       if (debug)
         sq << "e ";
-      for (auto &v : setOfVar) {
-        if (m_varBlockLevel[v] == 2 && (component.find(v) != component.end() && m_specs->varIsAssigned(v))) 
+      for (auto &v : m_qblocks[2].variables) {
+        if (m_specs->varIsAssigned(v))
         {
           if (m_specs->litIsAssignedToTrue(Lit::makeLit(v, false)))
             qdpll_assume(base_qdpll, v);
@@ -555,9 +555,9 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
       std::vector<Var> candidate_var;
       candidate_var.clear();
       unsigned level = 1;
-      for (auto &v : setOfVar)
+      for (auto &v : m_qblocks[0].variables) 
       {
-        if (m_varBlockLevel[v] == 0 && (component.find(v) != component.end() && m_specs->varIsAssigned(v))) {
+        if ((m_specs->varIsAssigned(v))) {
           // candidate_var.push_back(v);
           if (m_specs->litIsAssignedToTrue(Lit::makeLit(v, false)))
             qdpll_assume(base_qdpll, v);
@@ -617,8 +617,8 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
       // }
           candidate_var.clear();
           // candidate_var.resize(0);
-          for (auto &v : setOfVar) {
-            if (m_varBlockLevel[v] == 2 && (component.find(v) != component.end() && m_specs->varIsAssigned(v))) {
+          for (auto &v : m_qblocks[2].variables) {
+            if ((m_specs->varIsAssigned(v))) {
               // candidate_var.push_back(v);
               if (m_specs->litIsAssignedToTrue(Lit::makeLit(v, false)))
                 qdpll_assume(base_qdpll, v);
