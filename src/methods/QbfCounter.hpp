@@ -46,7 +46,7 @@
 
 extern "C" {
 
-
+#include "3rdParty/caqe_wrapper/caqe_wrapper.h"
 #include "3rdParty/depqbf/qdpll.h"
 
 }
@@ -486,11 +486,12 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
 
   bool QBF_SAT(std::vector<Var> &setOfVar, std::vector<Lit> &unitsLit) {
     // ProblemManagerQbf* simplifiedProblem= (ProblemManagerQbf*)m_problem->getConditionedFormula(unitsLit);
-    QDPLL *qdpll = qdpll_create();
-    bool debug = false;
+    // QDPLL *qdpll = qdpll_create();
+    // bool debug = false;
     // print_assignment();
    // std::ofstream outfile("debug_qbf.cnf");
     std::stringstream sq;
+    int nvar = m_specs->getNbVariable();
     // it is a sanity check
     // std::cout << "Component: " << std::endl;
     // for (auto &v: setOfVar) {
@@ -502,36 +503,30 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
     if (allProgramVarsAssigned(setOfVar, unitsLit))
     {
    //   std::cout<<"c all program vars assigned "<<std::endl;
-      if (debug)
-        sq << "a ";
-      qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_FORALL, 1);
+      
+      sq << "a ";
       for (auto &v : m_qblocks[1].variables) {
         // the level =1 variables are universal
         // std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
         // if (m_varBlockLevel[v] == 1) {
           assert(!m_specs->varIsAssigned(v));
-          qdpll_add(qdpll, v);
-          if (debug)
-            sq << v << " ";
-        // }
+          sq << v << " ";
       }
-      if (debug)
-        sq << "0\n";
-      qdpll_add (qdpll, 0);
-          qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, 2);
-      if (debug)
-        sq << "e ";
+      sq << "0\n";
+          // qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, 2);
+      // if (debug)
+      sq << "e ";
       for (auto &v : setOfVar) {
         if (m_varBlockLevel[v] == 2 && (component.find(v) != component.end() && !m_specs->varIsAssigned(v))) 
         {
-          qdpll_add(qdpll, v);
-          if (debug)
-            sq << v << " ";
+          // qdpll_add(qdpll, v);
+          // if (debug)
+          sq << v << " ";
         }
       }
-      qdpll_add (qdpll, 0);
-      if (debug)
-        sq << "0\n";
+      // qdpll_add (qdpll, 0);
+      // if (debug)
+      sq << "0\n";
     }
     else 
     {
@@ -545,10 +540,10 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
         }
       }
       if (!candidate_var.empty()) {
-        if (debug)
+        // if (debug)
           sq << "e ";
       // std::cout<<"c some program vars unassigned "<<std::endl;
-            qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, level);
+            // qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, level);
         level += 1;
         for (auto &v : candidate_var) {
             // for (auto &l : unitsLit)
@@ -559,32 +554,32 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
             //   }
         //std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
           // if (m_varBlockLevel[v] == 0 && (component.find(v) != component.end() && !m_specs->varIsAssigned(v)) ) {          
-            qdpll_add(qdpll, v);
+            // qdpll_add(qdpll, v);
         //std::cout<<"c var "<<v<<std::endl;
-            if (debug)
+            // if (debug)
               sq << v << " ";
           // }
         }
-        qdpll_add (qdpll, 0);
-        if (debug)
+        // qdpll_add (qdpll, 0);
+        // if (debug)
           sq << "0\n";
       }
-      if (debug)
+      // if (debug)
         sq << "a ";
-      qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_FORALL, level);
+      // qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_FORALL, level);
       level += 1;
       for (auto &v : m_qblocks[1].variables) {
         // Mahi: level 1 atoms are universal
         // std::cout<<"c var "<<v<<" block level "<<m_varBlockLevel[v]<<std::endl;
         // if (m_varBlockLevel[v] == 1)
         // {
-          qdpll_add(qdpll, v);
-          if (debug)
+          // qdpll_add(qdpll, v);
+          // if (debug)
             sq << v << " ";
         // }
       }
-      qdpll_add (qdpll, 0);
-      if (debug)
+      // qdpll_add (qdpll, 0);
+      // if (debug)
         sq << "0\n";
       
       // for (int v=1; v<=simplifiedProblem->getNbVar(); v++) {
@@ -604,17 +599,17 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
             }
           }
           if (!candidate_var.empty()) {
-            if (debug)
+            // if (debug)
               sq << "e ";
-            qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, level);
+            // qdpll_new_scope_at_nesting (qdpll, QDPLL_QTYPE_EXISTS, level);
             for (auto &v : candidate_var) {
-                qdpll_add(qdpll, v);
-                if (debug)
-                  sq << v << " ";
+                // qdpll_add(qdpll, v);
+                // if (debug)
+                sq << v << " ";
             }
-            qdpll_add (qdpll, 0);
-            if (debug)
-              sq << "0\n";
+            // qdpll_add (qdpll, 0);
+            // if (debug)
+            sq << "0\n";
           }
     }
 
@@ -630,17 +625,18 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
       bool empty = true;
       for (auto &l : cl) {
         if (component.find(l.var()) != component.end() && !m_specs->varIsAssigned(l.var())) {
-          if (debug)
+          // if (debug)
             sc<< (l.sign() ? -(int)l.var() : (int)l.var()) << " ";
-          qdpll_add(
-              qdpll, l.sign() ? -(int)l.var() : (int)l.var());
+          // qdpll_add(
+          //     qdpll, l.sign() ? -(int)l.var() : (int)l.var());
           empty = false;
         }
       }
       if (!empty) {
-        qdpll_add (qdpll, 0);
-        if (debug)
+        // qdpll_add (qdpll, 0);
+        // if (debug)
           sc << "0\n";
+          c++; // count the number of clauses added to the QBF solver
       }
     }
     // the following loop add the simplified program
@@ -699,11 +695,23 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
   //     }
     // assumptions + unit prop: end
     // solve
+    std::ostringstream qdimacs;
+    qdimacs << "p cnf " << nvar << " " << c << "\n" << sq.str() << sc.str();
+    std::string qdimacs_string = qdimacs.str();
+
     auto qbf_start = std::chrono::steady_clock::now();
-    QDPLLResult res = qdpll_sat(qdpll);
+    // QDPLLResult res = qdpll_sat(qdpll);
+    int result = caqe_solve_qdimacs(qdimacs_string.c_str());
+    // clear memory
+    qdimacs_string.clear();
+    qdimacs_string.shrink_to_fit();
+    std::ostringstream().swap(qdimacs);
+    std::stringstream().swap(sc);
+    std::stringstream().swap(sq);
+
     auto qbf_end = std::chrono::steady_clock::now();
     qbf_time += std::chrono::duration_cast<std::chrono::milliseconds>(qbf_end - qbf_start).count();
-    qdpll_delete(qdpll);
+    // qdpll_delete(qdpll);
     //outfile << "p cnf " << simplifiedProblem->getNbVar() << " "
     //  << c << "\n"<< sq.str();
     //for (auto &v : setOfVar)
@@ -713,7 +721,7 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
     //outfile.close();
     //std::stringstream input;
     //std::cin >> input.rdbuf();
-    return res == QDPLL_RESULT_SAT;
+    return result == CAQE_RESULT_SAT;
   }  // QBF_SAT
   /**
    * Call the CNF formula into a FBDD.

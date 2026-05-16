@@ -33,6 +33,9 @@ cd $SCRIPT_DIR/3rdParty/bipe/
 cd $SCRIPT_DIR/3rdParty/depqbf/
 ./compile.sh
 
+cd $SCRIPT_DIR/3rdParty/caqe_wrapper/
+cargo build --release
+
 cd $SCRIPT_DIR
 mkdir -p build
 cd build
