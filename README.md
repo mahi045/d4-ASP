@@ -20,6 +20,11 @@ On Ubuntu it can be installed with
 sudo apt-get install libboost-all-dev
 ```
 
+You need to install rust. It can be installed as follows:
+```
+$ curl -sSf https://static.rust-lang.org/rustup.sh | sh
+```
+
 Then
 
 ```
