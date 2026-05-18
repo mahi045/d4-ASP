@@ -24,6 +24,8 @@ You need to install rust. It can be installed as follows:
 ```
 $ curl https://sh.rustup.rs -sSf | sh
 ```
+conda activate potascco
+module load gcc/13.2.0-gcc-11.3.1-4pfh4cu  gmp/6.2.1-gcc-11.3.1-hphd2vf
 
 Then
 
