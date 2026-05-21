@@ -19,21 +19,24 @@ On Ubuntu it can be installed with
 ```
 sudo apt-get install libboost-all-dev
 ```
-
+On Copernico you need to prepare the environment with:
+```
+conda activate potassco
+module load boost/1.88.0-gcc-11.3.1-dbmjikr gcc/13.2.0-gcc-11.3.1-4pfh4cu  gmp/6.2.1-gcc-11.3.1-hphd2vf
+```
 You need to install rust. It can be installed as follows:
 ```
 $ curl https://sh.rustup.rs -sSf | sh
 ```
-conda activate potascco
-module load gcc/13.2.0-gcc-11.3.1-4pfh4cu  gmp/6.2.1-gcc-11.3.1-hphd2vf
 
 Then
-
 ```
 $ cd qbfCounter/
 $ ./build.sh 
-$ cp build/counter /usr/local/bin
+$ cp build/counter $HOME/local/bin
 ```
+supposing `$HOME/local/bin` is in your path.
+
 It requires clingo https://github.com/potassco/clingo/releases/ and pasta:
 
 ```
@@ -47,7 +50,7 @@ $ git clone git@github.com:mahi045/cmodels.git
 $ cd cmodels
 $ git checkout qbf
 $ make
-$ cp cmodels /usr/local/bin
+$ cp cmodels $HOME/local/bin
 ```
 
 ## How to use
