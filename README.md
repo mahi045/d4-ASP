@@ -26,12 +26,13 @@ $ curl https://sh.rustup.rs -sSf | sh
 ```
 
 Then
-
 ```
 $ cd qbfCounter/
 $ ./build.sh 
-$ cp build/counter /usr/local/bin
+$ cp build/counter $HOME/local/bin
 ```
+supposing `$HOME/local/bin` is in your path.
+
 It requires clingo https://github.com/potassco/clingo/releases/ and pasta:
 
 ```
@@ -45,7 +46,7 @@ $ git clone git@github.com:mahi045/cmodels.git
 $ cd cmodels
 $ git checkout qbf
 $ make
-$ cp cmodels /usr/local/bin
+$ cp cmodels $HOME/local/bin
 ```
 
 ## How to use
