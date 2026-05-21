@@ -44,4 +44,4 @@ ninja
 
 # make a library of everything
 mv libd4.a libd4tmp.a
-ar cqT libd4.a  libd4tmp.a ../3rdParty/patoh/libpatoh.a ../3rdParty/glucose-3.0/core/lib_glucose.a ../3rdParty/bipe/build/libbipe.a  && echo -e 'create libd4.a\naddlib libd4.a\nsave\nend' | ar -M
+ar cqT libd4.a  libd4tmp.a ../3rdParty/caqe_wrapper/target/release/libcaqe_wrapper.a ../3rdParty/patoh/libpatoh.a ../3rdParty/glucose-3.0/core/lib_glucose.a ../3rdParty/bipe/build/libbipe.a  && echo -e 'create libd4.a\naddlib libd4.a\nsave\nend' | ar -M
