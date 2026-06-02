@@ -1,0 +1,233 @@
+import argparse
+import os
+import re
+import shutil
+
+from pastasolver.pasta_parser import PastaParser
+from pastasolver.pasta_solver import Pasta
+
+
+def get_n_loop_atoms(file_out_cmodels):
+    lines = open(file_out_cmodels, "r").readlines()
+    for line in lines:
+        if line.startswith("The number of loop atoms: "):
+            return int(line.split()[5])
+
+
+def get_prob(file_out_counter):
+    lines = open(file_out_counter, "r").readlines()
+    line = lines[-1]
+    return float(line.split()[-1])
+
+
+def get_count(file_out_counter):
+    lines = open(file_out_counter, "r").readlines()
+    line = lines[-1]
+    return int(line.split()[-1])
+
+
+def get_prob_ganak(file_out_counter):
+    lines = open(file_out_counter, "r").readlines()
+    line = lines[-3]
+    return float(line.split()[-1])
+
+
+def get_count_ganak(file_out_counter):
+    lines = open(file_out_counter, "r").readlines()
+    line = lines[-2]
+    return int(line.split()[-1])
+
+
+def call_counter(file):
+    file_qcnf = "qcnf_" + file + ".qcnf"
+    file_out = "qbfCounter_output_" + file + ".txt"
+    os.system("./counter_static -i {0} --it wqbf > {1}".format(file_qcnf, file_out))
+    return get_prob(file_out)
+
+
+def call_mcounter(file):
+    file_qcnf = "qcnf_" + file + ".qcnf"
+    file_out = "qbfCounter_output_" + file + ".txt"
+    os.system("./counter_static -i {0} > {1}".format(file_qcnf, file_out))
+    return get_count(file_out)
+
+
+def call_pasta(file, query):
+    solver = Pasta(file, query)
+    return solver.inference()
+
+
+def call_external_counter(file, counter):
+    print("Using external weighted model counter: {}".format(counter))
+    if counter == "d4":
+        return call_d4(file)
+    else:
+        return call_ganak(file)
+
+
+def call_d4(file):
+    file_qcnf = "qcnf_" + file + ".qcnf"
+    file_out = "D4_output_" + file + ".txt"
+    file_weights = file_qcnf + ".d4.weights"
+    file_projection = file_qcnf + ".d4.projection"
+
+    os.system(
+        "./d4_static {0} -mc -wFile={1} -fpv={2} > {3}".format(
+            file_qcnf, file_weights, file_projection, file_out
+        )
+    )
+    return get_prob(file_out)
+
+
+def call_ganak(file):
+    file_qcnf = "qcnf_" + file + ".qcnf"
+    file_out = "Ganak_output_" + file + ".txt"
+
+    os.system("ganak --mode 1 {0}> {1}".format(file_qcnf, file_out))
+    return get_prob_ganak(file_out)
+
+
+def call_external_counter_mc(file, counter):
+    print("Using external model counter: {}".format(counter))
+    if counter == "d4":
+        return call_d4_mc(file)
+    else:
+        return call_ganak_mc(file)
+
+
+def call_d4_mc(file):
+    file_qcnf = "qcnf_" + file + ".qcnf"
+    file_out = "D4_output_" + file + ".txt"
+
+    os.system("d4 {0} -mc > {1}".format(file_qcnf, file_out))
+    return get_count(file_out)
+
+
+def call_ganak_mc(file):
+    file_qcnf = "qcnf_" + file + ".qcnf"
+    file_out = "Ganak_output_" + file + ".txt"
+
+    os.system(
+        "sed -n '/^c.p.weight/!p'  {0}  | sed -n '/^c.t.pwmc/!p' | "
+        "sed -n '/^c.p.show/!p' | ganak --mode 0 1> {1}".format(
+            file_qcnf, file_out
+        )
+    )
+    return get_count_ganak(file_out)
+
+
+def compute_weight(file):
+    line = open(file, "r").readline()
+    weight = float(line.strip())
+    return weight
+
+
+def convert_to_Proj(filein, fileout, n_pf="all", prob=0.5):
+    PROJECT_PATTERN = re.compile(r"^#project\s+([A-Za-z0-9_]+)\.\s*$")
+    with open(filein, "r") as f:
+        lines = f.readlines()
+
+    exist_lines = []
+    outlines = []
+
+    for line in lines:
+        match = PROJECT_PATTERN.match(line.strip())
+        if match:
+            atom = match.group(1)
+            exist_lines.append(atom)
+        else:
+            outlines.append(line)
+
+    if n_pf == "all":
+        pf_lines = exist_lines
+        e_lines = []
+    else:
+        pf_lines = exist_lines[:n_pf]
+        e_lines = exist_lines[n_pf:]
+
+    pf = []
+    for atom in pf_lines:
+        pf.append("{:.1f}::{}.\n".format(prob, atom))
+
+    outlines = pf + e_lines + outlines
+
+    with open(fileout, "w") as f:
+        for line in outlines:
+            f.write(line)
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("-i", "--i", help="input ASP program", required=True)
+parser.add_argument("-c", "--c", help="counting AS", required=False, default="pasp")
+parser.add_argument("-q", "--q", help="query", required=False, default=None)
+parser.add_argument("-e", "--e", help="external model counter", required=False, default="d4")
+parser.add_argument("-t", "--t", help="timeout", default=5000, required=False)
+args = parser.parse_args()
+
+if args.c == "mc":
+    file_out_cmodels = args.i + ".cmodels.out"
+    os.system(
+        "./gringo -o smodels {0} | ./cmodels_qbf -dimacs -output {0} > {1}".format(
+            args.i, file_out_cmodels
+        )
+    )
+    n_loop_atoms = get_n_loop_atoms(file_out_cmodels)
+
+    if n_loop_atoms:
+        mc = call_mcounter(args.i)
+    else:
+        mc = call_external_counter_mc(args.i, args.e)
+
+    print("Number of answer sets: {}".format(mc))
+else:
+    outfileind = args.i
+    outfileind_p = args.i.split(".lp")[0] + "_proj.lp"
+    n_pf = "all"
+    convert_to_Proj(outfileind, outfileind_p, n_pf=n_pf, prob=0.5)
+
+    pasta_parser = PastaParser(outfileind_p, args.q, for_asp_solver=True)
+    pasta_parser.parse()
+
+    file_up = args.i.split(".lp")[0] + "_pc.lp"
+    program = pasta_parser.get_asp_program()
+    program = list(
+        filter(lambda x: x[0] != "#" and not x.startswith("myqueryatom"), program)
+    )
+    asp = "\n".join(program)
+
+    fu = open(file_up, "w")
+    fu.write(asp)
+    fu.write("\n")
+    fu.close()
+
+    file_weights_up = "qcnf_" + file_up + ".qcnf.weights"
+    print(file_weights_up)
+
+    fw = open(file_weights_up, "w")
+    for fact in pasta_parser.probabilistic_facts:
+        fw.write(fact + " " + str(pasta_parser.probabilistic_facts[fact]) + "\n")
+    fw.close()
+
+    file_up_out_cmodels = file_up + ".cmodels.out"
+
+    print("Program for robustness probability")
+    os.system(
+        "./gringo -o smodels {0} | ./cmodels_qbf -dimacs -output {0} > {1}".format(
+            file_up, file_up_out_cmodels
+        )
+    )
+    print(
+        "./gringo -o smodels {0} | ./cmodels_qbf -dimacs -output {0} > {1}".format(
+            file_up, file_up_out_cmodels
+        )
+    )
+
+    n_loop_atoms_up = get_n_loop_atoms(file_up_out_cmodels)
+    eliminatedweight_up = compute_weight("qcnf_" + file_up + ".qcnf.eliminated_weight")
+
+    if n_loop_atoms_up:
+        up_p = call_counter(file_up) * eliminatedweight_up
+    else:
+        up_p = call_external_counter(file_up, args.e) * eliminatedweight_up
+
+    print("Robustness: {}".format(up_p))
