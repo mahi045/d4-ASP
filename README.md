@@ -55,6 +55,23 @@ $ cp cmodels $HOME/local/bin
 
 ## How to use
 
+```
+usage: d4_ASP.py [-h] -i I [-c {pasp,mc,pmc}] [-q Q] [-e E] [-t T]
+
+options:
+  -h, --help            show this help message and exit
+  -i, --i I             input ASP program
+  -c, --c {pasp,mc,pmc}
+                        counting AS
+  -q, --q Q             query
+  -e, --e E             external model counter
+  -t, --t T             timeout
+```
+
+When computing the projected model count (`pmc`), the set of atoms in
+the projection set must be specified in the input file with
+`#project`directives.
+
 To compute the probabilities from a PASP
 
 ```
@@ -77,4 +94,14 @@ $ python d4_ASP.py -i file -c mc
 E.g.
 ```
 $ python d4_ASP.py -i ex1.lp -c mc
+```
+
+To compute the projected number of AS from an ASP
+```
+$ python d4_ASP.py -i file -c pmc
+```
+
+E.g.
+```
+$ python d4_ASP.py -i ex1.lp -c pmc
 ```
