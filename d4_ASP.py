@@ -205,15 +205,14 @@ else:
 
       n_loop_atoms_up = get_n_loop_atoms(file_up_out_cmodels)
       eliminatedweight_up = compute_weight("qcnf_" + file_up + ".qcnf.eliminated_weight")
-      elim_count_up = 2**(- int(log(eliminatedweight_up)/log(2)))
+      elim_count_up = int(1 / eliminatedweight_up)
       if n_loop_atoms_up:
-          up_p = call_pcounter(file_up) * eliminatedweight_up
+          up_p = call_pcounter(file_up) * elim_count_up
       else:
-          up_p = call_external_counter(file_up, args.e) * eliminatedweight_up
+          up_p = call_external_counter(file_up, args.e) * elim_count_up
       
-      pc=up_p*2**len(pasta_parser.probabilistic_facts)
 
-      print("Projected count: {}".format(pc))
+      print("Projected count: {}".format(up_p))
     else:
       pasta_parser = PastaParser(args.i, args.q, for_asp_solver=True)
       pasta_parser.parse()
