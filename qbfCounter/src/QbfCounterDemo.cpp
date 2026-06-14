@@ -51,6 +51,8 @@ void qbfCounterDemo(const po::variables_map &vm, ProblemManagerQbf *problem) {
     config.problemInputType = WQBF;
   else if (vm["input-type"].as<std::string>() == "pwqbf")
     config.problemInputType = PWQBF;
+  else if (vm["input-type"].as<std::string>() == "pqbf")
+    config.problemInputType = PQBF;
   else
     config.problemInputType = QBF;
 
@@ -78,6 +80,15 @@ void qbfCounterDemo(const po::variables_map &vm, ProblemManagerQbf *problem) {
     QbfCounter *counter = new QbfCounter(options, problem, std::cout);
     methodRun = counter;
     double result = counter->runW();
+    std::cout << "s " << result << "\n";
+    methodRun = nullptr;
+    delete counter;
+  }
+  else
+    if (config.problemInputType == PQBF){
+    QbfCounter *counter = new QbfCounter(options, problem, std::cout);
+    methodRun = counter;
+    mpz::mpz_int result = counter->runP();
     std::cout << "s " << result << "\n";
     methodRun = nullptr;
     delete counter;

@@ -1020,6 +1020,159 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
     return result * scaleExist *scaleWeight;
   }  // compute_
 
+  mpz::mpz_int computeP_(std::vector<Var> &setOfVar, std::ostream &out) {
+    //showRun(out);
+    //out << "c computeW_ called "<<std::endl;
+    // for (auto &v : setOfVar)
+    //   out << "c var " << v << " block level "
+    //             << m_varBlockLevel[v] << std::endl;
+    m_nbCallCall++;
+    if (!m_solver->solve(setOfVar)) 
+    { //out << "c computeW_ UNSAT returned 0 "<<std::endl;
+      return 0;
+    }
+
+    // if (m_nbBlock==1)
+    // // projected model counting of Comp(P)
+    //    pass
+    // for (auto &v : setOfVar)
+    //   std::cout << "c var " << v << " block level "
+    //             << m_varBlockLevel[v] << std::endl;
+    std::vector<Lit> unitsLit;
+    m_solver->whichAreUnits(setOfVar, unitsLit);  // collect unit literals
+    //out << "c units literals "<<std::endl;
+    // for (auto &v : setOfVar)
+    //   out << "c var " << v << " block level "
+    //             << m_varBlockLevel[v] << std::endl;
+    // for (auto &l : unitsLit)
+    //   out << "c unit literal "<<l<<" block level "<<m_varBlockLevel[l.var()]<<std::endl;
+  mpz::mpz_int scaleWeight=1;
+    for (auto &l : unitsLit)
+    {
+       if (m_problem->getProjectedVars()[l.var()])
+       {
+//          scaleWeight*=m_problem->getWeightLit(l).convert_to<mpz::mpz_int>();
+          scaleWeight*=2;
+         // out<<"c unit literal "<<l<<" weight "<<m_problem->getWeightLit(l).convert_to<double>()<<" scaleWeight "<<scaleWeight<<std::endl;
+       }
+    }
+    // the universal part cannot propagate unit literals (UNSAT).
+    for (auto &l : unitsLit)
+      if (!m_solver->isInAssumption(l.var()) && m_isUniversalVar[l.var()])
+        return 0;
+
+    m_specs->preUpdate(unitsLit);
+// call sat if Var(\phi')\cap Var(P) = \emptyset
+    if (checkEmptyIntersectionW(setOfVar,unitsLit))
+    {
+      //std::cout<<"c QBF_SAT called "<<std::endl;
+      m_nqbfCall+=1;
+      if (QBF_SAT(setOfVar, unitsLit))
+      {
+        //std::cout<<"c QBF is SAT "<<std::endl;
+        m_specs->postUpdate(unitsLit);
+        sat_qbfCall += 1;
+        return scaleWeight;
+      }
+      else 
+      {
+        m_specs->postUpdate(unitsLit);
+        unsat_qbfCall += 1;
+        return 0;
+      }
+    }
+
+    // m_specs->preUpdate(unitsLit);
+
+    // look if we have to update the quantification block level.
+    int level = getLowestLevel(setOfVar);
+    if (level == -1) {
+      m_specs->postUpdate(unitsLit);
+      //out << "c computeW_ all vars assigned returned 1.0 "<<std::endl;
+      return scaleWeight;  // all the variables are assigned
+    }
+    mpz::mpz_int result = 1;
+
+    // compute the connected composant
+    std::vector<std::vector<Var>> varConnected;
+    std::vector<Var> freeVariable;
+    int nbComponent = m_specs->computeConnectedComponent(varConnected, setOfVar,
+                                                         freeVariable);
+    // catch the free variables.
+    mpz::mpz_int scaleExist = 1;                                                      
+/*                                                         
+    // catch the free variables.
+    mpz::mpz_int scaleExist = 1;
+    unsigned count[m_nbBlock] = {0};
+    for (auto &v : freeVariable) {
+      if (m_varBlockLevel[v] == 0) {
+          scaleExist *= 2;
+      } else if (!m_isUniversalVar[v])
+        count[m_varBlockLevel[v]]++;
+    }
+
+    // compute the scaling factor on the free existential variables.
+    unsigned sumUniv = 0;
+    for (unsigned i = level; i < m_nbBlock; i++) {
+      if (m_qblocks[i].isUniversal)
+        sumUniv += m_unassignedUnivVarBlock[i];
+      else {
+        if (!count[i]) continue;
+
+        mpz::mpz_int nbLocalModel = 1;
+        for (unsigned j = 0; j < count[i]; j++) nbLocalModel *= 2;
+       //for (unsigned j = 0; j < sumUniv; j++) nbLocalModel *= nbLocalModel;
+
+        scaleExist *= nbLocalModel;
+      }
+    }
+*/
+    // consider each connected component.
+
+    if (nbComponent) {
+      mpz::mpz_int tmpCount;
+      m_nbSplit += (nbComponent > 1) ? nbComponent : 0;
+      for (int cp = 0; cp < nbComponent && result != 0; cp++) {
+        std::vector<Var> &connected = varConnected[cp];
+
+        bool cacheActivated = cacheIsActivated(connected);
+        TmpEntry<mpz::mpz_int> cb = cacheActivated
+                                        ? m_cache->searchInCache(connected)
+                                        : NULL_CACHE_ENTRY;
+        if (cacheActivated && cb.defined){
+          tmpCount = (mpz::mpz_int) cb.getValue();
+        //out<< "tmpCount cache"<<tmpCount<<std::endl;
+      }
+        else {
+          // recursive call
+          tmpCount = computeDecisionNodeP(connected, out);
+        //out<< "tmpCount "<<tmpCount<<std::endl;
+          if (cacheActivated) m_cache->addInCache(cb, tmpCount);
+        }
+/*
+        // adjust the count with the universal that move to other component.
+        if (m_qblocks[m_levelQuantification].isUniversal) {
+          for (unsigned i = 0; i < nbComponent; i++)
+            if (i != cp) {
+              for (auto &v : varConnected[i])
+                if (m_varBlockLevel[v] == m_levelQuantification)
+                  tmpCount *= tmpCount;
+            }
+        }
+*/
+
+        result *= tmpCount;
+      }
+    }  // else we have a tautology
+
+
+    m_specs->postUpdate(unitsLit);
+
+    // update the count regarding the free variables.
+    //for (unsigned i = 0; i < nbFreeUniv; i++) result *= result;
+
+    return result * scaleExist *scaleWeight;
+  }    
   /**
    * This function select a variable and compile a decision node.
    *
@@ -1131,6 +1284,59 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
     else return pos + neg;
 
   }  // computeDecisionNode
+mpz::mpz_int computeDecisionNodeP(std::vector<Var> &connected,
+                                   std::ostream &out) {
+    std::vector<Var> candidateVar;
+    getLowestLevelVariablesW(connected, candidateVar);
+    //out << "computeDecisionNodeW"<<std::endl;
+    if (candidateVar.size() == 0) {
+      mpz::mpz_int sum = computeP_(connected, out);
+      return sum;
+    }
+    ListLit lits;
+    m_heuristic->selectLitSet(candidateVar, m_currentPrioritySet, lits);
+    assert(lits.size() == 1);
+
+    Lit x = lits[0];
+    //out << "selected literal "<<x<<std::endl;
+    m_nbDecisionNode++;
+
+    // save the fact that an universal variable has been assigned
+    if (m_isUniversalVar[x.var()])
+      m_unassignedUnivVarBlock[m_varBlockLevel[x.var()]]--;
+
+    // count on the formula when x is assigned true and false.
+    m_solver->pushAssumption(x);
+    mpz::mpz_int pos = computeP_(connected, out), neg = 0;
+    //out<< "pos "<<pos<<std::endl;
+    m_solver->popAssumption();
+    if (!m_isUniversalVar[x.var()] || pos != 0) {
+      m_solver->pushAssumption(~x);
+      neg = computeP_(connected, out);
+      //out<< "neg "<<neg<<std::endl;
+      m_solver->popAssumption();
+    }
+
+    // unsave the fact that an universal variable has been assigned
+    if (m_isUniversalVar[x.var()])
+      m_unassignedUnivVarBlock[m_varBlockLevel[x.var()]]++;
+
+    if (m_varBlockLevel[x.var()] == 0) 
+    {
+      //std::cout<<"c weight lit "<<x<<" "<<(m_problem->getWeightLit(x)).convert_to<double>()<<" neg "<<(m_problem->getWeightLit(~x)).convert_to<double>()<<std::endl;
+      //std::cout<<"pos "<<pos<<" neg "<<neg<<std::endl;
+      mpz::mpz_int res;
+      // if (m_problem->getProjectedVars()[x.var()])
+      //    res=(m_problem->getWeightLit(x)).convert_to<double>() * pos + (m_problem->getWeightLit(~x)).convert_to<double>() * neg;
+      // else
+         res= pos + neg;    
+      //std::cout<<"c weight result "<<res<<std::endl;
+    return res;
+    }
+    if (m_isUniversalVar[x.var()]) return pos * neg;
+    else return pos + neg;
+
+  }  // computeDecisionNode
 
   /**
      Compute U using the trace of a SAT solver.
@@ -1166,6 +1372,17 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
     return computeW_(setOfVar, out);
   }  // compute
 
+  mpz::mpz_int computeP(std::vector<Var> &setOfVar, std::ostream &out,
+                       bool warmStart = true) {
+    if (m_problem->isUnsat() ||
+        (warmStart && !m_solver->warmStart(29, 11, setOfVar, m_out))) {
+          out << "m_problem->isUnsat() "<< m_problem->isUnsat() << m_solver->warmStart(29, 11, setOfVar, m_out)<< std::endl;
+     // return 0;
+    }
+
+    m_levelQuantification = -1;
+    return computeP_(setOfVar, out);
+  }  // compute
  public:
   /**
     Run the DPLL style algorithm with the operation manager.
@@ -1190,6 +1407,19 @@ double runW() {
     for (int i = 1; i <= m_specs->getNbVariable(); i++) setOfVar.push_back(i);
 
     mpz::mpz_int result = compute(setOfVar, m_out);
+    printFinalStats(m_out);
+    return result;
+  }  // run
+    /**
+    Run the DPLL style algorithm with the operation manager.
+
+    @param[in] vm, the set of options.
+  */
+  mpz::mpz_int runP() {
+    std::vector<Var> setOfVar;
+    for (int i = 1; i <= m_specs->getNbVariable(); i++) setOfVar.push_back(i);
+
+    mpz::mpz_int result = computeP(setOfVar, m_out);
     printFinalStats(m_out);
     return result;
   }  // run

@@ -36,6 +36,12 @@ def call_counter(file):
   os.system('counter -i {0} --it wqbf > {1}'.format(file_qcnf, file_out))
   return get_prob(file_out)
 
+def call_pcounter(file):
+  file_qcnf='qcnf_'+file+'.qcnf'
+  file_out='qbfCounter_output_'+file+'.txt'
+  os.system('counter -i {0} --it pqbf > {1}'.format(file_qcnf, file_out))
+  return get_count(file_out)
+
 def call_mcounter(file):
   file_qcnf='qcnf_'+file+'.qcnf'
   file_out='qbfCounter_output_'+file+'.txt'
@@ -199,9 +205,9 @@ else:
 
       n_loop_atoms_up = get_n_loop_atoms(file_up_out_cmodels)
       eliminatedweight_up = compute_weight("qcnf_" + file_up + ".qcnf.eliminated_weight")
-
+      elim_count_up = 2**(- int(log(eliminatedweight_up)/log(2)))
       if n_loop_atoms_up:
-          up_p = call_counter(file_up) * eliminatedweight_up
+          up_p = call_pcounter(file_up) * eliminatedweight_up
       else:
           up_p = call_external_counter(file_up, args.e) * eliminatedweight_up
       

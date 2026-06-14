@@ -25,7 +25,7 @@
 
 namespace d4 {
 
-enum ProblemType { QBF, WQBF, PWQBF };
+enum ProblemType { QBF, WQBF, PWQBF, PQBF };
 class Configuration {
  public:
   MethodName methodName;
