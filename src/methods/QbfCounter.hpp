@@ -1049,16 +1049,16 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
     //             << m_varBlockLevel[v] << std::endl;
     // for (auto &l : unitsLit)
     //   out << "c unit literal "<<l<<" block level "<<m_varBlockLevel[l.var()]<<std::endl;
-  mpz::mpz_int scaleWeight=1;
-    for (auto &l : unitsLit)
-    {
-       if (m_problem->getProjectedVars()[l.var()])
-       {
-//          scaleWeight*=m_problem->getWeightLit(l).convert_to<mpz::mpz_int>();
-          //scaleWeight*=2;
-          out<<"c unit literal "<<l<<" weight "<<m_problem->getWeightLit(l).convert_to<mpz::mpz_int>()<<" scaleWeight "<<scaleWeight<<std::endl;
-       }
-    }
+//  mpz::mpz_int scaleWeight=1;
+//     for (auto &l : unitsLit)
+//     {
+//        if (m_problem->getProjectedVars()[l.var()])
+//        {
+// //          scaleWeight*=m_problem->getWeightLit(l).convert_to<mpz::mpz_int>();
+//           scaleWeight*=2;
+//           out<<"c unit literal "<<l<<" weight "<<m_problem->getWeightLit(l).convert_to<mpz::mpz_int>()<<" scaleWeight "<<scaleWeight<<std::endl;
+//        }
+//     }
     // the universal part cannot propagate unit literals (UNSAT).
     for (auto &l : unitsLit)
       if (!m_solver->isInAssumption(l.var()) && m_isUniversalVar[l.var()])
@@ -1075,7 +1075,7 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
         //std::cout<<"c QBF is SAT "<<std::endl;
         m_specs->postUpdate(unitsLit);
         sat_qbfCall += 1;
-        return scaleWeight;
+        return 1;
       }
       else 
       {
@@ -1092,7 +1092,7 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
     if (level == -1) {
       m_specs->postUpdate(unitsLit);
       //out << "c computeW_ all vars assigned returned 1.0 "<<std::endl;
-      return scaleWeight;  // all the variables are assigned
+      return 1;  // all the variables are assigned
     }
     mpz::mpz_int result = 1;
 
@@ -1174,7 +1174,7 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
     // update the count regarding the free variables.
     //for (unsigned i = 0; i < nbFreeUniv; i++) result *= result;
 
-    return result * scaleExist *scaleWeight;
+    return result * scaleExist;
   }    
   /**
    * This function select a variable and compile a decision node.
