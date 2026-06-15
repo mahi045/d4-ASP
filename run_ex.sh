@@ -9,5 +9,9 @@ python d4_ASP.py -c mc -i example_qbf2.lp # 0
 python d4_ASP.py -c mc -i ex1pc_lo_test.lp # 4 
 python d4_ASP.py -c mc -i ex1pc_lo_test.lp -e ganak # 4
 python d4_ASP.py -i t3_188.phen-3.pert-50.mts_.lp -c pmc
+python d4_ASP.py -i t3_109.phen-3.pert-50.mts.lp -c pmc # 4.0
+python d4_ASP.py -i t3_109.phen-3.pert-50.mts.lp -c pmc -e ganak # 4.0
+python d4_ASP.py -i ex1pc_parsed_project.lp -c pmc # 2
+python d4_ASP.py -i ex1pc_parsed_project_all.lp -c pmc # 5
 python d4_ASP.py -i ex1pc.lp -q "q0" # up(q0)=0.88 lp(q0)=0.4
 python d4_ASP.py -i ex1pc.lp -q "q0" -e ganak # up(q0)=0.88 lp(q0)=0.4

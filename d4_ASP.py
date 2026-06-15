@@ -36,6 +36,12 @@ def call_counter(file):
   os.system('counter -i {0} --it wqbf > {1}'.format(file_qcnf, file_out))
   return get_prob(file_out)
 
+def call_pcounter(file):
+  file_qcnf='qcnf_'+file+'.qcnf'
+  file_out='qbfCounter_output_'+file+'.txt'
+  os.system('counter -i {0} --it pqbf > {1}'.format(file_qcnf, file_out))
+  return int(get_count(file_out))
+
 def call_mcounter(file):
   file_qcnf='qcnf_'+file+'.qcnf'
   file_out='qbfCounter_output_'+file+'.txt'
@@ -105,6 +111,8 @@ def call_ganak_mc(file):
   os.system("sed -n '/^c.p.weight/!p'  {0}  | sed -n '/^c.t.pwmc/!p' | sed -n '/^c.p.show/!p' | ganak --mode 0 1> {1}".format(file_qcnf,file_out))
   return get_count_ganak(file_out)
 
+
+
 def compute_weight(file):
     line=open(file,'r').readline()
     weight=float(line.strip())
@@ -142,6 +150,35 @@ def convert_to_Proj(filein, fileout, n_pf="all", prob=0.5):
     with open(fileout, "w") as f:
         for line in outlines:
             f.write(line)
+
+def weights_proj(filein, fileout, file_weights):
+    PROJECT_PATTERN = re.compile(r"^#project\s+([A-Za-z0-9_]+)\.\s*$")
+    SHOW_PATTERN = re.compile(r"^#show.*")
+    with open(filein, "r") as f:
+        lines = f.readlines()
+
+    exist_lines = []
+    outlines = []
+
+    for line in lines:
+        match = PROJECT_PATTERN.match(line.strip())
+        if match:
+            atom = match.group(1)
+            exist_lines.append(atom)
+        else:
+            match_show = SHOW_PATTERN.match(line.strip())
+            if not match_show:
+              outlines.append(line)
+    wa = []
+    for atom in exist_lines:
+        wa.append("{} {}.\n".format(atom,"1"))
+
+    with open(file_weights, "w") as f:
+        for line in wa:
+            f.write(line)
+    with open(fileout, "w") as f:
+        for line in outlines:
+            f.write(line)
 parser = argparse.ArgumentParser()
 parser.add_argument('-i','--i', help='input ASP program', required=True)
 parser.add_argument('-c', '--c', help='counting AS', required=False, choices=['pasp', 'mc', 'pmc'], default='pasp')
@@ -164,50 +201,26 @@ if args.c=="mc":
 else: 
     if args.c=="pmc":
       outfileind = args.i
-      outfileind_p = args.i.split(".lp")[0] + "_proj.lp"
-      n_pf = "all"
-      convert_to_Proj(outfileind, outfileind_p, n_pf=n_pf, prob=0.5)
-
-      pasta_parser = PastaParser(outfileind_p, "true", for_asp_solver=True)
-      pasta_parser.parse()
+#      outfileind_p = args.i.split(".lp")[0] + "_proj.lp"
 
       file_up = args.i.split(".lp")[0] + "_pc.lp"
-      program = pasta_parser.get_asp_program()
-      program = list(
-          filter(lambda x: x[0] != "#" and not x.startswith("myqueryatom"), program)
-      )
-      asp = "\n".join(program)
-
-      fu = open(file_up, "w")
-      fu.write(asp)
-      fu.write("\n")
-      fu.close()
-
       file_weights_up = "qcnf_" + file_up + ".qcnf.weights"
       print(file_weights_up)
-
-      fw = open(file_weights_up, "w")
-      for fact in pasta_parser.probabilistic_facts:
-          fw.write(fact + " " + str(pasta_parser.probabilistic_facts[fact]) + "\n")
-      fw.close()
+      weights_proj(outfileind, file_up, file_weights_up)
 
       file_up_out_cmodels = file_up + ".cmodels.out"
 
       print("Program for projected count")
-      os.system('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_up,file_up_out_cmodels))
-      print('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_up,file_up_out_cmodels))
+      os.system('gringo -o smodels {0} | cmodels -dimacs -pmc -output {0} > {1}'.format(file_up,file_up_out_cmodels))
+      print('gringo -o smodels {0} | cmodels -dimacs -pmc -output {0} > {1}'.format(file_up,file_up_out_cmodels))
 
       n_loop_atoms_up = get_n_loop_atoms(file_up_out_cmodels)
-      eliminatedweight_up = compute_weight("qcnf_" + file_up + ".qcnf.eliminated_weight")
-
       if n_loop_atoms_up:
-          up_p = call_counter(file_up) * eliminatedweight_up
+          up_p = call_pcounter(file_up)
       else:
-          up_p = call_external_counter(file_up, args.e) * eliminatedweight_up
-      
-      pc=up_p*2**len(pasta_parser.probabilistic_facts)
+          up_p = call_external_counter_mc(file_up, args.e) 
 
-      print("Projected count: {}".format(pc))
+      print("Projected count: {}".format(up_p))
     else:
       pasta_parser = PastaParser(args.i, args.q, for_asp_solver=True)
       pasta_parser.parse()
