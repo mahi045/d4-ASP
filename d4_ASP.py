@@ -215,14 +215,10 @@ else:
       print('gringo -o smodels {0} | cmodels -dimacs -pmc -output {0} > {1}'.format(file_up,file_up_out_cmodels))
 
       n_loop_atoms_up = get_n_loop_atoms(file_up_out_cmodels)
-      eliminatedweight_up = int(compute_weight("qcnf_" + file_up + ".qcnf.eliminated_weight"))
-     # elim_count_up = int(1 / eliminatedweight_up)
-  #    if True:
       if n_loop_atoms_up:
-          up_p = call_pcounter(file_up) * eliminatedweight_up
+          up_p = call_pcounter(file_up)
       else:
-          up_p = call_external_counter_mc(file_up, args.e) * eliminatedweight_up
-      
+          up_p = call_external_counter_mc(file_up, args.e) 
 
       print("Projected count: {}".format(up_p))
     else:

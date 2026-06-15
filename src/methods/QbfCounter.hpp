@@ -1055,7 +1055,7 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
        if (m_problem->getProjectedVars()[l.var()])
        {
 //          scaleWeight*=m_problem->getWeightLit(l).convert_to<mpz::mpz_int>();
-          scaleWeight*=2;
+          //scaleWeight*=2;
           out<<"c unit literal "<<l<<" weight "<<m_problem->getWeightLit(l).convert_to<mpz::mpz_int>()<<" scaleWeight "<<scaleWeight<<std::endl;
        }
     }
