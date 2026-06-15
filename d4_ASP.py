@@ -40,7 +40,7 @@ def call_pcounter(file):
   file_qcnf='qcnf_'+file+'.qcnf'
   file_out='qbfCounter_output_'+file+'.txt'
   os.system('counter -i {0} --it pqbf > {1}'.format(file_qcnf, file_out))
-  return get_count(file_out)
+  return int(get_count(file_out))
 
 def call_mcounter(file):
   file_qcnf='qcnf_'+file+'.qcnf'
@@ -111,33 +111,7 @@ def call_ganak_mc(file):
   os.system("sed -n '/^c.p.weight/!p'  {0}  | sed -n '/^c.t.pwmc/!p' | sed -n '/^c.p.show/!p' | ganak --mode 0 1> {1}".format(file_qcnf,file_out))
   return get_count_ganak(file_out)
 
-def call_external_counter_pc(file, counter):
-   print("Using external projected model counter: {}".format(counter))
-   if counter=="d4":
-       return call_d4_pc(file)
-   else:
-       return call_ganak_pc(file)
-   
-def call_d4_pc(file):
-  file_qcnf='qcnf_'+file+'.qcnf'
-  file_out='D4_output_'+file+'.txt'
-  # print('d4 {0} -mc > {1}'.format(file_qcnf,file_out))
-  #os.system('d4 {0} -mc -wFile {1} -fpv {2} > {3}'.format(file_qcnf,file_weights,file_projection,file_out))
-  os.system('d4 {0} -mc > {1}'.format(file_qcnf,file_out))
-  return get_count(file_out)
 
-def call_ganak_pc(file):
-  file_qcnf='qcnf_'+file+'.qcnf'
-  file_out='Ganak_output_'+file+'.txt'
-#   print('sed -n 2,"$"p {0} | ganak --mode 0 1> {1}'.format(file_qcnf,file_out))
-#   os.system('sed -n 2,"$"p {0} | ganak --mode 0 1> {1}'.format(file_qcnf,file_out))
-  # todo:
-  # currently removing lines on projected variables because ganak 
-  # does not seem to support them
-
-  # print("sed -n '/^c.p.weight/!p'  {0}  | sed -n '/^c.t.pwmc/!p' | sed -n '/^c.p.show/!p' | ganak --mode 0 1> {1}".format(file_qcnf,file_out))
-  os.system("sed -n '/^c.p.weight/!p'  {0}  | sed -n '/^c.t.pwmc/!p' | sed -n '/^c.p.show/!p' | ganak --mode 0 1> {1}".format(file_qcnf,file_out))
-  return get_count_ganak(file_out)
 
 def compute_weight(file):
     line=open(file,'r').readline()
@@ -177,8 +151,9 @@ def convert_to_Proj(filein, fileout, n_pf="all", prob=0.5):
         for line in outlines:
             f.write(line)
 
-def weights_proj(filein, fileout):
+def weights_proj(filein, fileout, file_weights):
     PROJECT_PATTERN = re.compile(r"^#project\s+([A-Za-z0-9_]+)\.\s*$")
+    SHOW_PATTERN = re.compile(r"^#show.*")
     with open(filein, "r") as f:
         lines = f.readlines()
 
@@ -191,13 +166,18 @@ def weights_proj(filein, fileout):
             atom = match.group(1)
             exist_lines.append(atom)
         else:
-            outlines.append(line)
+            match_show = SHOW_PATTERN.match(line.strip())
+            if not match_show:
+              outlines.append(line)
     wa = []
     for atom in exist_lines:
-        wa.append("{} {}.\n".format(atom,"0.5"))
+        wa.append("{} {}.\n".format(atom,"1"))
 
-    with open(fileout, "w") as f:
+    with open(file_weights, "w") as f:
         for line in wa:
+            f.write(line)
+    with open(fileout, "w") as f:
+        for line in outlines:
             f.write(line)
 parser = argparse.ArgumentParser()
 parser.add_argument('-i','--i', help='input ASP program', required=True)
@@ -223,34 +203,21 @@ else:
       outfileind = args.i
 #      outfileind_p = args.i.split(".lp")[0] + "_proj.lp"
 
-      pasta_parser = PastaParser(outfileind, "true", for_asp_solver=True)
-      pasta_parser.parse()
-
       file_up = args.i.split(".lp")[0] + "_pc.lp"
-      program = pasta_parser.get_asp_program()
-      program = list(
-          filter(lambda x: x[0] != "#" and not x.startswith("myqueryatom"), program)
-      )
-      asp = "\n".join(program)
-
-      fu = open(file_up, "w")
-      fu.write(asp)
-      fu.write("\n")
-      fu.close()
-
       file_weights_up = "qcnf_" + file_up + ".qcnf.weights"
       print(file_weights_up)
-      weights_proj(outfileind, file_weights_up)
+      weights_proj(outfileind, file_up, file_weights_up)
 
       file_up_out_cmodels = file_up + ".cmodels.out"
 
       print("Program for projected count")
-      os.system('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_up,file_up_out_cmodels))
-      print('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_up,file_up_out_cmodels))
+      os.system('gringo -o smodels {0} | cmodels -dimacs -pmc -output {0} > {1}'.format(file_up,file_up_out_cmodels))
+      print('gringo -o smodels {0} | cmodels -dimacs -pmc -output {0} > {1}'.format(file_up,file_up_out_cmodels))
 
       n_loop_atoms_up = get_n_loop_atoms(file_up_out_cmodels)
-      eliminatedweight_up = compute_weight("qcnf_" + file_up + ".qcnf.eliminated_weight")
+      eliminatedweight_up = int(compute_weight("qcnf_" + file_up + ".qcnf.eliminated_weight"))
      # elim_count_up = int(1 / eliminatedweight_up)
+  #    if True:
       if n_loop_atoms_up:
           up_p = call_pcounter(file_up) * eliminatedweight_up
       else:

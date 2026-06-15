@@ -75,7 +75,7 @@ void qbfCounterDemo(const po::variables_map &vm, ProblemManagerQbf *problem) {
 
   // construct and call the counter regarding if it is MC or WMC.
   std::string outFormat = vm["output-format"].as<std::string>();
-
+  
   if (config.problemInputType == WQBF){
     QbfCounter *counter = new QbfCounter(options, problem, std::cout);
     methodRun = counter;
@@ -86,7 +86,9 @@ void qbfCounterDemo(const po::variables_map &vm, ProblemManagerQbf *problem) {
   }
   else
     if (config.problemInputType == PQBF){
-    QbfCounter *counter = new QbfCounter(options, problem, std::cout);
+      std::cout<<"c projection mode "<<std::endl;
+      QbfCounter *counter = new QbfCounter(options, problem, std::cout);
+      std::cout<<"c projection mode counter created "<<std::endl;
     methodRun = counter;
     mpz::mpz_int result = counter->runP();
     std::cout << "s " << result << "\n";

@@ -136,14 +136,15 @@ class QbfCounter : public MethodManager {
     // we initialize the object used to compute score and partition.
     m_heuristic = BranchingHeuristic::makeBranchingHeuristic(
         options.optionBranchingHeuristic, m_specs, m_solver, m_out);
-
     // init the cache manager.
-    if (options.optionProblemInputType==QBF)
+    if (options.optionProblemInputType==QBF || options.optionProblemInputType==PQBF)
         m_cache = CacheManager<mpz::mpz_int>::makeCacheManager(
             options.optionCacheManager, m_problem->getNbVar(), m_specs, m_out);
     else    m_cache_w = CacheManager<double>::makeCacheManager(
             options.optionCacheManager, m_problem->getNbVar(), m_specs, m_out);
 
+    std::cout << "c [QBF COUNTER] Problem type: "
+              << options.optionProblemInputType << "\n";
         
 
     // init the clock time.
@@ -156,8 +157,9 @@ class QbfCounter : public MethodManager {
 
     m_currentPrioritySet.resize(m_specs->getNbVariable() + 1, true);
     m_isDecisionVariable.resize(m_specs->getNbVariable() + 1, true);
-
+    std::cout << "c before qblock" << "\n";
     m_qblocks = initProblem->getQBlocks();
+    std::cout << "c qblocks size: " << m_qblocks.size() << "\n";
     m_freeByLevel.resize(m_qblocks.size());
     m_nbBlock = m_qblocks.size();
     if (m_qblocks[1].variables.size()==0)
@@ -1026,6 +1028,7 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
     // for (auto &v : setOfVar)
     //   out << "c var " << v << " block level "
     //             << m_varBlockLevel[v] << std::endl;
+    out << "c computeP_ called "<<std::endl;
     m_nbCallCall++;
     if (!m_solver->solve(setOfVar)) 
     { //out << "c computeW_ UNSAT returned 0 "<<std::endl;
@@ -1053,7 +1056,7 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
        {
 //          scaleWeight*=m_problem->getWeightLit(l).convert_to<mpz::mpz_int>();
           scaleWeight*=2;
-         // out<<"c unit literal "<<l<<" weight "<<m_problem->getWeightLit(l).convert_to<double>()<<" scaleWeight "<<scaleWeight<<std::endl;
+          out<<"c unit literal "<<l<<" weight "<<m_problem->getWeightLit(l).convert_to<mpz::mpz_int>()<<" scaleWeight "<<scaleWeight<<std::endl;
        }
     }
     // the universal part cannot propagate unit literals (UNSAT).
@@ -1418,7 +1421,7 @@ double runW() {
   mpz::mpz_int runP() {
     std::vector<Var> setOfVar;
     for (int i = 1; i <= m_specs->getNbVariable(); i++) setOfVar.push_back(i);
-
+    std::cout<<"c runP called "<<std::endl;
     mpz::mpz_int result = computeP(setOfVar, m_out);
     printFinalStats(m_out);
     return result;
