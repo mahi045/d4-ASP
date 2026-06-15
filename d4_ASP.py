@@ -111,6 +111,34 @@ def call_ganak_mc(file):
   os.system("sed -n '/^c.p.weight/!p'  {0}  | sed -n '/^c.t.pwmc/!p' | sed -n '/^c.p.show/!p' | ganak --mode 0 1> {1}".format(file_qcnf,file_out))
   return get_count_ganak(file_out)
 
+def call_external_counter_pc(file, counter):
+   print("Using external projected model counter: {}".format(counter))
+   if counter=="d4":
+       return call_d4_pc(file)
+   else:
+       return call_ganak_pc(file)
+   
+def call_d4_pc(file):
+  file_qcnf='qcnf_'+file+'.qcnf'
+  file_out='D4_output_'+file+'.txt'
+  # print('d4 {0} -mc > {1}'.format(file_qcnf,file_out))
+  #os.system('d4 {0} -mc -wFile {1} -fpv {2} > {3}'.format(file_qcnf,file_weights,file_projection,file_out))
+  os.system('d4 {0} -mc > {1}'.format(file_qcnf,file_out))
+  return get_count(file_out)
+
+def call_ganak_pc(file):
+  file_qcnf='qcnf_'+file+'.qcnf'
+  file_out='Ganak_output_'+file+'.txt'
+#   print('sed -n 2,"$"p {0} | ganak --mode 0 1> {1}'.format(file_qcnf,file_out))
+#   os.system('sed -n 2,"$"p {0} | ganak --mode 0 1> {1}'.format(file_qcnf,file_out))
+  # todo:
+  # currently removing lines on projected variables because ganak 
+  # does not seem to support them
+
+  # print("sed -n '/^c.p.weight/!p'  {0}  | sed -n '/^c.t.pwmc/!p' | sed -n '/^c.p.show/!p' | ganak --mode 0 1> {1}".format(file_qcnf,file_out))
+  os.system("sed -n '/^c.p.weight/!p'  {0}  | sed -n '/^c.t.pwmc/!p' | sed -n '/^c.p.show/!p' | ganak --mode 0 1> {1}".format(file_qcnf,file_out))
+  return get_count_ganak(file_out)
+
 def compute_weight(file):
     line=open(file,'r').readline()
     weight=float(line.strip())
@@ -148,6 +176,29 @@ def convert_to_Proj(filein, fileout, n_pf="all", prob=0.5):
     with open(fileout, "w") as f:
         for line in outlines:
             f.write(line)
+
+def weights_proj(filein, fileout):
+    PROJECT_PATTERN = re.compile(r"^#project\s+([A-Za-z0-9_]+)\.\s*$")
+    with open(filein, "r") as f:
+        lines = f.readlines()
+
+    exist_lines = []
+    outlines = []
+
+    for line in lines:
+        match = PROJECT_PATTERN.match(line.strip())
+        if match:
+            atom = match.group(1)
+            exist_lines.append(atom)
+        else:
+            outlines.append(line)
+    wa = []
+    for atom in exist_lines:
+        wa.append("{} {}.\n".format(atom,"0.5"))
+
+    with open(fileout, "w") as f:
+        for line in wa:
+            f.write(line)
 parser = argparse.ArgumentParser()
 parser.add_argument('-i','--i', help='input ASP program', required=True)
 parser.add_argument('-c', '--c', help='counting AS', required=False, choices=['pasp', 'mc', 'pmc'], default='pasp')
@@ -170,11 +221,9 @@ if args.c=="mc":
 else: 
     if args.c=="pmc":
       outfileind = args.i
-      outfileind_p = args.i.split(".lp")[0] + "_proj.lp"
-      n_pf = "all"
-      convert_to_Proj(outfileind, outfileind_p, n_pf=n_pf, prob=0.5)
+#      outfileind_p = args.i.split(".lp")[0] + "_proj.lp"
 
-      pasta_parser = PastaParser(outfileind_p, "true", for_asp_solver=True)
+      pasta_parser = PastaParser(outfileind, "true", for_asp_solver=True)
       pasta_parser.parse()
 
       file_up = args.i.split(".lp")[0] + "_pc.lp"
@@ -191,11 +240,7 @@ else:
 
       file_weights_up = "qcnf_" + file_up + ".qcnf.weights"
       print(file_weights_up)
-
-      fw = open(file_weights_up, "w")
-      for fact in pasta_parser.probabilistic_facts:
-          fw.write(fact + " " + str(pasta_parser.probabilistic_facts[fact]) + "\n")
-      fw.close()
+      weights_proj(outfileind, file_weights_up)
 
       file_up_out_cmodels = file_up + ".cmodels.out"
 
@@ -205,11 +250,11 @@ else:
 
       n_loop_atoms_up = get_n_loop_atoms(file_up_out_cmodels)
       eliminatedweight_up = compute_weight("qcnf_" + file_up + ".qcnf.eliminated_weight")
-      elim_count_up = int(1 / eliminatedweight_up)
+     # elim_count_up = int(1 / eliminatedweight_up)
       if n_loop_atoms_up:
-          up_p = call_pcounter(file_up) * elim_count_up
+          up_p = call_pcounter(file_up) * eliminatedweight_up
       else:
-          up_p = call_external_counter(file_up, args.e) * elim_count_up
+          up_p = call_external_counter_mc(file_up, args.e) * eliminatedweight_up
       
 
       print("Projected count: {}".format(up_p))
