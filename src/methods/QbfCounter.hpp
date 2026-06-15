@@ -1094,16 +1094,14 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
       //out << "c computeW_ all vars assigned returned 1.0 "<<std::endl;
       return 1;  // all the variables are assigned
     }
-    mpz::mpz_int result = 1;
+ 
 
     // compute the connected composant
     std::vector<std::vector<Var>> varConnected;
     std::vector<Var> freeVariable;
     int nbComponent = m_specs->computeConnectedComponent(varConnected, setOfVar,
-                                                         freeVariable);
-    // catch the free variables.
-    mpz::mpz_int scaleExist = 1;                                                      
-/*                                                         
+                                                         freeVariable);                                                    
+                                                         
     // catch the free variables.
     mpz::mpz_int scaleExist = 1;
     unsigned count[m_nbBlock] = {0};
@@ -1129,9 +1127,9 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
         scaleExist *= nbLocalModel;
       }
     }
-*/
-    // consider each connected component.
 
+    // consider each connected component.
+    mpz::mpz_int result = 1;
     if (nbComponent) {
       mpz::mpz_int tmpCount;
       m_nbSplit += (nbComponent > 1) ? nbComponent : 0;
