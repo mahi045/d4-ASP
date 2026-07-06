@@ -801,29 +801,29 @@ void getLowestLevelVariablesW(std::vector<Var> &vars,
    //out<< "nbComponent "<< nbComponent<<std::endl;
     // catch the free variables.
     mpz::mpz_int scaleExist = 1;
-    unsigned count[m_nbBlock] = {0};
-    for (auto &v : freeVariable) {
-      if (m_varBlockLevel[v] == 0) {
+//    unsigned count[m_nbBlock] = {0};
+    for (auto &v : freeVariable) 
+      if (m_varBlockLevel[v] == 0) 
           scaleExist *= 2;
-      } else if (!m_isUniversalVar[v])
-        count[m_varBlockLevel[v]]++;
-    }
+    //   } else if (!m_isUniversalVar[v])
+    //     count[m_varBlockLevel[v]]++;
+    // }
 
-    // compute the scaling factor on the free existential variables.
-    unsigned sumUniv = 0;
-    for (unsigned i = level; i < m_nbBlock; i++) {
-      if (m_qblocks[i].isUniversal)
-        sumUniv += m_unassignedUnivVarBlock[i];
-      else {
-        if (!count[i]) continue;
+    // // compute the scaling factor on the free existential variables.
+    // unsigned sumUniv = 0;
+    // for (unsigned i = level; i < m_nbBlock; i++) {
+    //   if (m_qblocks[i].isUniversal)
+    //     sumUniv += m_unassignedUnivVarBlock[i];
+    //   else {
+    //     if (!count[i]) continue;
 
-        mpz::mpz_int nbLocalModel = 1;
-        for (unsigned j = 0; j < count[i]; j++) nbLocalModel *= 2;
-       //for (unsigned j = 0; j < sumUniv; j++) nbLocalModel *= nbLocalModel;
+    //     mpz::mpz_int nbLocalModel = 1;
+    //     for (unsigned j = 0; j < count[i]; j++) nbLocalModel *= 2;
+    //    //for (unsigned j = 0; j < sumUniv; j++) nbLocalModel *= nbLocalModel;
 
-        scaleExist *= nbLocalModel;
-      }
-    }
+    //     scaleExist *= nbLocalModel;
+    //   }
+    // }
 
     // consider each connected component.
     mpz::mpz_int result = 1;
@@ -1104,29 +1104,30 @@ double computeW_(std::vector<Var> &setOfVar, std::ostream &out) {
                                                          
     // catch the free variables.
     mpz::mpz_int scaleExist = 1;
-    unsigned count[m_nbBlock] = {0};
-    for (auto &v : freeVariable) {
-      if (m_varBlockLevel[v] == 0) {
+  //  unsigned count[m_nbBlock] = {0};
+    for (auto &v : freeVariable) 
+      if (m_varBlockLevel[v] == 0) 
           scaleExist *= 2;
-      } else if (!m_isUniversalVar[v])
-        count[m_varBlockLevel[v]]++;
-    }
+      
+    //    else if (!m_isUniversalVar[v])
+    //     count[m_varBlockLevel[v]]++;
+    // }
 
-    // compute the scaling factor on the free existential variables.
-    unsigned sumUniv = 0;
-    for (unsigned i = level; i < m_nbBlock; i++) {
-      if (m_qblocks[i].isUniversal)
-        sumUniv += m_unassignedUnivVarBlock[i];
-      else {
-        if (!count[i]) continue;
+    // // compute the scaling factor on the free existential variables.
+    // unsigned sumUniv = 0;
+    // for (unsigned i = level; i < m_nbBlock; i++) {
+    //   if (m_qblocks[i].isUniversal)
+    //     sumUniv += m_unassignedUnivVarBlock[i];
+    //   else {
+    //     if (!count[i]) continue;
 
-        mpz::mpz_int nbLocalModel = 1;
-        for (unsigned j = 0; j < count[i]; j++) nbLocalModel *= 2;
-       //for (unsigned j = 0; j < sumUniv; j++) nbLocalModel *= nbLocalModel;
+    //     mpz::mpz_int nbLocalModel = 1;
+    //     for (unsigned j = 0; j < count[i]; j++) nbLocalModel *= 2;
+    //    //for (unsigned j = 0; j < sumUniv; j++) nbLocalModel *= nbLocalModel;
 
-        scaleExist *= nbLocalModel;
-      }
-    }
+    //     scaleExist *= nbLocalModel;
+    //   }
+    // }
 
     // consider each connected component.
     mpz::mpz_int result = 1;
