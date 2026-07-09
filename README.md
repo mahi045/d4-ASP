@@ -21,6 +21,7 @@ sudo apt-get install libboost-all-dev
 ```
 On Copernico you need to prepare the environment with:
 ```
+module load miniconda3/24.4.0
 conda activate potassco
 module load boost/1.88.0-gcc-11.3.1-dbmjikr gcc/13.2.0-gcc-11.3.1-4pfh4cu  gmp/6.2.1-gcc-11.3.1-hphd2vf
 ```
@@ -66,6 +67,9 @@ options:
   -q, --q Q             query
   -e, --e E             external model counter
   -t, --t T             timeout
+  -l, --lp              computing lower probability only, consider only consistent worlds unless -incons is specified
+  -u, --up              computing upper probability only
+  -incons, --incons     consider also inconsistent worlds for the lower probability
 ```
 
 When computing the projected model count (`pmc`), the set of atoms in
