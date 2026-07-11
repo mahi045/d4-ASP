@@ -1,0 +1,45 @@
+[
+  {
+    "filename": "ex1.lp",
+    "mc": 1
+  },
+  {
+    "filename": "ex1pc_parsed.lp",
+    "mc": 10
+  },
+  {
+    "filename": "example_qbf2.lp",
+    "mc": 0
+  },
+  {
+    "filename": "ex1pc_lo_test.lp",
+    "mc": 4,
+    "model_counter": "ganak"
+  },
+  {
+    "filename": "ex1pc_parsed_project.lp",
+    "pmc": 2
+  },
+  {
+    "filename": "ex1pc_parsed_project_all.lp",
+    "pmc": 5
+  },
+  {
+    "filename": "ex1pc_parsed_project_all.lp",
+    "pmc": 5,
+    "external_model_counter": "ganak"
+  },
+  {
+    "filename": "ex1pc.lp",
+    "pasp": 
+    [
+      {
+        "query": "q0",
+        "lower_probability": 0.4,
+        "upper_probability": 0.88,
+        "lower_probability_incons": 0.4,
+        "model_counter": "ganak"
+      }
+    ]
+  }
+]
