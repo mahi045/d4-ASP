@@ -113,7 +113,16 @@ def call_d4_mc(file):
 
 def call_ganak_mc(file):
   file_qcnf='qcnf_'+file+'.qcnf'
-  file_out='Ganak_output_'+file+'.txt'
+  #file_out='Ganak_output_'+file+'.txt'
+  with open(file_qcnf, 'r') as qcnf:
+    lines=qcnf.readlines()
+
+  # remove lines starting with c.p.weight, c.t.pwmc, c.p.show
+  lines = [line for line in lines if not (line.startswith('c p weight') or line.startswith('c t pwmc') or line.startswith('c p show'))]
+  #print("filtered lines:\n{}".format(''.join(lines)))
+  # convert lines to a binary string and pass it to ganak
+  input_data = ''.join(lines).encode('utf-8')
+
 #   print('sed -n 2,"$"p {0} | ganak --mode 0 1> {1}'.format(file_qcnf,file_out))
 #   os.system('sed -n 2,"$"p {0} | ganak --mode 0 1> {1}'.format(file_qcnf,file_out))
   # todo:
@@ -121,10 +130,12 @@ def call_ganak_mc(file):
   # does not seem to support them
 
   # print("sed -n '/^c.p.weight/!p'  {0}  | sed -n '/^c.t.pwmc/!p' | sed -n '/^c.p.show/!p' | ganak --mode 0 1> {1}".format(file_qcnf,file_out))
-  out_weight=subprocess.check_output(['sed', '-n', '/^c.p.weight/!p', file_qcnf])
-  out_pwmc=subprocess.check_output(['sed', '-n', '/^c.t.pwmc/!p'], input=out_weight)
-  out_show=subprocess.check_output(['sed', '-n', '/^c.p.show/!p'], input=out_pwmc)
-  out=subprocess.check_output(['ganak', '--mode', '0'], input=out_show)
+  # out_weight=subprocess.check_output(['sed', '-n', '/^c.p.weight/!p', file_qcnf])
+  # print("out_weight:\n{}".format(out_weight.decode('utf-8')))
+  # out_pwmc=subprocess.check_output(['sed', '-n', '/^c.t.pwmc/!p'], input=out_weight)
+  # out_show=subprocess.check_output(['sed', '-n', '/^c.p.show/!p'], input=out_pwmc)
+  # print("out_show:\n{}".format(out_show.decode('utf-8')))
+  out=subprocess.check_output(['ganak', '--mode', '0'], input=input_data)
   return get_count_ganak(out)
 
 
