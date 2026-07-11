@@ -269,7 +269,7 @@ if __name__ == "__main__":
   parser.add_argument('-e','--e', help='external model counter', required=False, default="d4")
 
   parser.add_argument('-t','--t', help='timeout', default=5000, required=False)
-  parser.add_argument('-l','--lp', help='computing lower probability only', default=False, required=False, nargs='?')
+  parser.add_argument('-l','--lp', help='computing lower probability only, consider only consistent worlds unless -incons is specified', default=False, required=False, nargs='?')
   parser.add_argument('-u','--up', help='computing upper probability only', default=False, required=False, nargs='?')
   parser.add_argument('-incons','--incons', help='consider also inconsistent worlds for the lower probability', default=False, required=False, nargs='?')
 

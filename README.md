@@ -53,6 +53,10 @@ $ git checkout qbf
 $ make
 $ cp cmodels $HOME/local/bin
 ```
+## Testing the installation
+```
+python test.py
+```
 
 ## How to use
 
