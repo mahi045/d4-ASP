@@ -52,6 +52,7 @@ def call_pcounter(file):
   file_qcnf='qcnf_'+file+'.qcnf'
   #file_out='qbfCounter_output_'+file+'.txt'
   out=subprocess.check_output(['counter', '-i', file_qcnf, '--it', 'pqbf'])
+  #print("Output from projected model counter:\n{}".format(out.decode('utf-8')))
   return int(get_count(out))
 
 def call_mcounter(file):
@@ -179,188 +180,155 @@ def convert_to_Proj(filein, fileout, n_pf="all", prob=0.5):
             f.write(line)
 
 def weights_proj(filein, fileout, file_weights):
-    PROJECT_PATTERN = re.compile(r"^#project\s+([A-Za-z0-9_]+)\.\s*$")
-    SHOW_PATTERN = re.compile(r"^#show.*")
-    with open(filein, "r") as f:
-        lines = f.readlines()
+  PROJECT_PATTERN = re.compile(r"^#project\s+([A-Za-z0-9_]+)\.\s*$")
+  SHOW_PATTERN = re.compile(r"^#show.*")
+  with open(filein, "r") as f:
+      lines = f.readlines()
 
-    exist_lines = []
-    outlines = []
+  exist_lines = []
+  outlines = []
 
-    for line in lines:
-        match = PROJECT_PATTERN.match(line.strip())
-        if match:
-            atom = match.group(1)
-            exist_lines.append(atom)
-        else:
-            match_show = SHOW_PATTERN.match(line.strip())
-            if not match_show:
-              outlines.append(line)
-    wa = []
-    for atom in exist_lines:
-        wa.append("{} {}.\n".format(atom,"1"))
+  for line in lines:
+      match = PROJECT_PATTERN.match(line.strip())
+      if match:
+          atom = match.group(1)
+          exist_lines.append(atom)
+      else:
+          match_show = SHOW_PATTERN.match(line.strip())
+          if not match_show:
+            outlines.append(line)
+  wa = []
+  for atom in exist_lines:
+      wa.append("{} {}.\n".format(atom,"1"))
 
-    with open(file_weights, "w") as f:
-        for line in wa:
-            f.write(line)
-    with open(fileout, "w") as f:
-        for line in outlines:
-            f.write(line)
-parser = argparse.ArgumentParser()
-parser.add_argument('-i','--i', help='input ASP program', required=True)
-parser.add_argument('-c', '--c', help='counting AS', required=False, choices=['pasp', 'mc', 'pmc'], default='pasp')
-parser.add_argument('-q','--q', help='query', required=False, default=None)
-parser.add_argument('-e','--e', help='external model counter', required=False, default="d4")
+  with open(file_weights, "w") as f:
+      for line in wa:
+          f.write(line)
+  with open(fileout, "w") as f:
+      for line in outlines:
+          f.write(line)
 
-parser.add_argument('-t','--t', help='timeout', default=5000, required=False)
-# parser.add_argument('-l','--lp', help='lower prob', default=False, required=False)
-# parser.add_argument('-u','--up', help='upper prob', default=False, required=False)
-parser.add_argument('-l','--lp', help='computing lower probability only', default=False, required=False, nargs='?')
-parser.add_argument('-u','--up', help='computing upper probability only', default=False, required=False, nargs='?')
-parser.add_argument('-incons','--incons', help='consider also inconsistent worlds for the lower probability', default=False, required=False, nargs='?')
 
-args = parser.parse_args()
 
-if args.c=="mc":
-    #file_out_cmodels=args.i+'.cmodels.out'
-    out_gringo=call_gringo(args.i)
+def model_counting(file, external_counter="d4"):
+  #file_out_cmodels=args.i+'.cmodels.out'
+  out_gringo=call_gringo(file)
 #    subprocess.run(['gringo', '-o', 'smodels', args.i, '|', 'cmodels', '-dimacs', '-output', args.i, '>', file_out_cmodels], shell=True)
-    n_loop_atoms=get_n_loop_atoms(out_gringo)
-    if n_loop_atoms:
-        mc=call_mcounter(args.i)
-    else:
-        mc=call_external_counter_mc(args.i, args.e)
-        #_,up_p=call_pasta(args.i,args.q)
-    print('Number of answer sets: {}'.format(mc))
-else: 
-    if args.c=="pmc":
-      outfileind = args.i
+  n_loop_atoms=get_n_loop_atoms(out_gringo)
+  if n_loop_atoms:
+      mc=call_mcounter(file)
+  else:
+      mc=call_external_counter_mc(file, external_counter)
+      #_,up_p=call_pasta(file,args.q)
+  return mc
+
+def project_model_counting(file, external_counter="d4"):
+
 #      outfileind_p = args.i.split(".lp")[0] + "_proj.lp"
 
-      file = args.i.split(".lp")[0] + "_pc.lp"
-      file_weights = "qcnf_" + file + ".qcnf.weights"
-      #print(file_weights_up)
-      weights_proj(outfileind, file, file_weights)
+  file_pc = file.split(".lp")[0] + "_pc.lp"
+  file_weights = "qcnf_" + file_pc + ".qcnf.weights"
+  #print(file_weights_up)
+  weights_proj(file, file_pc, file_weights)
 
-      # file_up_out_cmodels = file_up + ".cmodels.out"
+  # file_up_out_cmodels = file_up + ".cmodels.out"
 
-      #print("Program for projected count")
-      out_gringo=call_gringo(file)
-      # print('gringo -o smodels {0} | cmodels -dimacs -pmc -output {0} > {1}'.format(file_up,file_up_out_cmodels))
+  #print("Program for projected count")
+  out_gringo=call_gringo(file_pc)
+  # print('gringo -o smodels {0} | cmodels -dimacs -pmc -output {0} > {1}'.format(file_up,file_up_out_cmodels))
 
-      n_loop_atoms = get_n_loop_atoms(out_gringo)
-      if n_loop_atoms:
-          up_p = call_pcounter(file)
-      else:
-          up_p = call_external_counter_mc(file, args.e) 
+  n_loop_atoms = get_n_loop_atoms(out_gringo)
+  #print('n_loop_atoms: {}'.format(n_loop_atoms))
+  if n_loop_atoms:
+      pmc = call_pcounter(file_pc)
+  else:
+      pmc = call_external_counter_mc(file_pc, external_counter) 
+  return pmc
 
-      print("Projected count: {}".format(up_p))
-    else:
-      if args.lp is not False:
-         lower_prob=True
-         upper_prob=False
-      elif args.up is not False:
-         lower_prob=False
-         upper_prob=True 
-      else:
-         lower_prob=True
-         upper_prob=True
-      pasta_parser = PastaParser(args.i, args.q, for_asp_solver=True)
-      pasta_parser.parse()
-      # f = parser.get_file_handler()
-      # program = f.readlines()
-      # f.close()
-      # program = list(filter(lambda x: x[0]!='#' and not x.startswith('myqueryatom'), program))
-      # program_str = ''.join(program)
-      # print(program_str)
+def upper_probability(file, query, asp, weights, external_counter="d4"):
+  file_up=file.split('.lp')[0]+'_up.lp'
+  fu=open(file_up, "w")
+  fu.write(asp)
+  fu.write('\n')
+  fu.write(':- not '+query+'.\n')
+  fu.close()
+  #file_up_out_cmodels=file_up+'.cmodels.out'
+  #print("Program for upper probability")
+  #print('gringo', '-o', 'smodels', file_up, '|', 'cmodels', '-dimacs', '-output', file_up, '>', file_up_out_cmodels)
+  file_weights_up='qcnf_'+file_up+'.qcnf.weights'
+  with open(file_weights_up, "w") as fw:
+    for w in weights:
+        fw.write(w+'\n')
+  #os.system('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_up,file_up_out_cmodels))
+  out_gringo_up=call_gringo(file_up)
+  #subprocess.run(['gringo', '-o', 'smodels', file_up, '|', 'cmodels', '-dimacs', '-output', file_up, '>', file_up_out_cmodels], shell=True)
+  n_loop_atoms_up=get_n_loop_atoms(out_gringo_up)
+  eliminatedweight_up=compute_weight("qcnf_"+file_up+".qcnf.eliminated_weight")
+  print('n_loop_atoms_up: {}'.format(n_loop_atoms_up))
+  if n_loop_atoms_up:
+    up_p=call_counter(file_up)*eliminatedweight_up
+  else:
+    up_p=call_external_counter(file_up, external_counter)*eliminatedweight_up
+    #_,up_p=call_pasta(args.i,args.q)
+  return up_p
 
-      if args.q is None:
-          pass
+def consistency_probability(file, query, asp, weights, external_counter="d4"):
+  file_cons=file.split('.lp')[0]+'_cons.lp'
 
-      else:
-          file_up=args.i.split('.lp')[0]+'_up.lp'
-          file_incons=args.i.split('.lp')[0]+'_incons.lp'
-          program = pasta_parser.get_asp_program()
-          program = list(filter(lambda x: x[0]!='#' and not x.startswith('myqueryatom'), program))
-          asp='\n'.join(program)
-          file_weights_up='qcnf_'+file_up+'.qcnf.weights'
+  fc=open(file_cons, "w")
+  fc.write(asp)
+  fc.write('\n')
+  fc.close()
+  file_weights_cons='qcnf_'+file_cons+'.qcnf.weights'
+  with open(file_weights_cons, "w") as fw:
+    for w in weights:
+        fw.write(w+'\n')
+  out_gringo_c=call_gringo(file_cons)
+  n_loop_atoms_c=get_n_loop_atoms(out_gringo_c)
+  # print('n_loop_atoms_c: {}'.format(n_loop_atoms_c))  
+  eliminatedweight_cons=compute_weight("qcnf_"+file_cons+".qcnf.eliminated_weight")
+  if n_loop_atoms_c:
+    cons_p=call_counter(file_cons)*eliminatedweight_cons
+  else:
+    cons_p=call_external_counter(file_cons, external_counter)*eliminatedweight_cons
+  #print('Inconsistent world probability of query {}'.format(incons_p))
+  return cons_p
 
-          #print(file_weights_up)
-          fw=open(file_weights_up, "w")
-          for fact in pasta_parser.probabilistic_facts:
-                fw.write(fact+' '+str(pasta_parser.probabilistic_facts[fact])+'\n')
-          fw.close()
-          if upper_prob:
-            fu=open(file_up, "w")
-            fu.write(asp)
-            fu.write('\n')
-            fu.write(':- not '+args.q+'.\n')
-            fu.close()
-            #file_up_out_cmodels=file_up+'.cmodels.out'
-            #print("Program for upper probability")
-            #print('gringo', '-o', 'smodels', file_up, '|', 'cmodels', '-dimacs', '-output', file_up, '>', file_up_out_cmodels)
+def lower_probability(file, query, incons, asp, weights, external_counter="d4"):
+  file_lo=file.split('.lp')[0]+'_lo.lp'
+  fl=open(file_lo, "w")
+  fl.write(asp)
+  fl.write('\n')
+  fl.write(':- '+query+'.\n')
+  fl.close()
 
-            #os.system('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_up,file_up_out_cmodels))
-            out_gringo_up=call_gringo(file_up)
-            #subprocess.run(['gringo', '-o', 'smodels', file_up, '|', 'cmodels', '-dimacs', '-output', file_up, '>', file_up_out_cmodels], shell=True)
-            n_loop_atoms_up=get_n_loop_atoms(out_gringo_up)
-            eliminatedweight_up=compute_weight("qcnf_"+file_up+".qcnf.eliminated_weight")
-            print('n_loop_atoms_up: {}'.format(n_loop_atoms_up))
-            if n_loop_atoms_up:
-              up_p=call_counter(file_up)*eliminatedweight_up
-            else:
-              up_p=call_external_counter(file_up, args.e)*eliminatedweight_up
-              #_,up_p=call_pasta(args.i,args.q)
-            print('Upper probability of query {}: {}'.format(args.q, up_p))
+  file_weights_lo='qcnf_'+file_lo+'.qcnf.weights'
+  with open(file_weights_lo, "w") as fw:
+    for w in weights:
+        fw.write(w+'\n')
 
-          if lower_prob:
-            file_lo=args.i.split('.lp')[0]+'_lo.lp'
-            fl=open(file_lo, "w")
-            fl.write(asp)
-            fl.write('\n')
-            fl.write(':- '+args.q+'.\n')
-            fl.close()
+  # file_lo_out_cmodels=file_lo+'.cmodels.out'
+  # file_incons_out_cmodels=file_incons+'.cmodels.out'
+  #print("Program for lower probability")
+  #print('gringo', '-o', 'smodels', file_lo, '|', 'cmodels', '-dimacs', '-output', file_lo, '>', file_lo_out_cmodels)
+  out_gringo_lo=call_gringo(file_lo)
+  n_loop_atoms_lo=get_n_loop_atoms(out_gringo_lo)
+  #print('n_loop_atoms_lo: {}'.format(n_loop_atoms_lo))
+  eliminatedweight_lo=compute_weight("qcnf_"+file_lo+".qcnf.eliminated_weight")
 
-            file_weights_lo='qcnf_'+file_lo+'.qcnf.weights'
-            file_weights_incons='qcnf_'+file_incons+'.qcnf.weights'
-            shutil.copy(file_weights_up,file_weights_lo) 
-            # file_lo_out_cmodels=file_lo+'.cmodels.out'
-            # file_incons_out_cmodels=file_incons+'.cmodels.out'
-            #print("Program for lower probability")
-            #print('gringo', '-o', 'smodels', file_lo, '|', 'cmodels', '-dimacs', '-output', file_lo, '>', file_lo_out_cmodels)
-            out_gringo_lo=call_gringo(file_lo)
-            n_loop_atoms_lo=get_n_loop_atoms(out_gringo_lo)
-            print('n_loop_atoms_lo: {}'.format(n_loop_atoms_lo))
-            eliminatedweight_lo=compute_weight("qcnf_"+file_lo+".qcnf.eliminated_weight")
+  if incons==False:
+    incons_p=1-consistency_probability(file, query, asp, weights, external_counter)
+  else:
+    incons_p=0
 
-            if args.incons==False:
-              fi=open(file_incons, "w")
-              fi.write(asp)
-              fi.write('\n')
-              fi.close()
-              shutil.copy(file_weights_up,file_weights_incons)    
-              # print("Program for inconsistent world probability")
-              # print('gringo', '-o', 'smodels', file_incons, '|', 'cmodels', '-dimacs', '-output', file_incons, '>', file_incons_out_cmodels)
+  if n_loop_atoms_lo:
+    lo_p=1-call_counter(file_lo)*eliminatedweight_lo-incons_p
+  else:
+    lo_p=1-call_external_counter(file_lo, external_counter)*eliminatedweight_lo-incons_p
+    #lo_p,_=call_pasta(args.i,args.q)
 
-              out_gringo_inc=call_gringo(file_incons)
-              n_loop_atoms_inc=get_n_loop_atoms(out_gringo_inc)
-              print('n_loop_atoms_inc: {}'.format(n_loop_atoms_inc))  
-              eliminatedweight_incons=compute_weight("qcnf_"+file_incons+".qcnf.eliminated_weight")
-              if n_loop_atoms_inc:
-                incons_p=1-call_counter(file_incons)*eliminatedweight_incons
-              else:
-                incons_p=1-call_external_counter(file_incons, args.e)*eliminatedweight_incons
-              #print('Inconsistent world probability of query {}'.format(incons_p))
-            else:
-              incons_p=0
+  return lo_p
 
-            if n_loop_atoms_lo:
-              lo_p=1-call_counter(file_lo)*eliminatedweight_lo-incons_p
-            else:
-              lo_p=1-call_external_counter(file_lo, args.e)*eliminatedweight_lo-incons_p
-              #lo_p,_=call_pasta(args.i,args.q)
-
-            print('Lower probability of query {}: {}'.format(args.q, lo_p))
 
 
 # f=open(args.i, "r")
@@ -374,3 +342,55 @@ else:
 #         fo.write('c p weight {} {} 0\n'.format(fact, prob))
 # f.close()
 # fo.close()
+
+
+if __name__ == "__main__":
+  parser = argparse.ArgumentParser()
+  parser.add_argument('-i','--i', help='input ASP program', required=True)
+  parser.add_argument('-c', '--c', help='counting AS', required=False, choices=['pasp', 'mc', 'pmc'], default='pasp')
+  parser.add_argument('-q','--q', help='query', required=False, default=None)
+  parser.add_argument('-e','--e', help='external model counter', required=False, default="d4")
+
+  parser.add_argument('-t','--t', help='timeout', default=5000, required=False)
+  # parser.add_argument('-l','--lp', help='lower prob', default=False, required=False)
+  # parser.add_argument('-u','--up', help='upper prob', default=False, required=False)
+  parser.add_argument('-l','--lp', help='computing lower probability only', default=False, required=False, nargs='?')
+  parser.add_argument('-u','--up', help='computing upper probability only', default=False, required=False, nargs='?')
+  parser.add_argument('-incons','--incons', help='consider also inconsistent worlds for the lower probability', default=False, required=False, nargs='?')
+
+  args = parser.parse_args()
+
+  if args.c=="mc":
+      mc=model_counting(args.i,args.e)
+      print('Model count: {}'.format(mc))
+  elif args.c=="pmc":
+      pmc=project_model_counting(args.i, args.e)
+      print("Projected model count: {}".format(pmc))
+  else:
+      if args.lp is not False:
+         lower_prob=True
+         upper_prob=False
+      elif args.up is not False:
+         lower_prob=False
+         upper_prob=True 
+      else:
+         lower_prob=True
+         upper_prob=True
+
+      if args.q is None:
+          print("No query provided. Please provide a query using the -q option.")
+          exit(1)
+
+      pasta_parser = PastaParser(args.i, args.q, for_asp_solver=True)
+      pasta_parser.parse()
+      program = pasta_parser.get_asp_program()
+      program = list(filter(lambda x: x[0]!='#' and not x.startswith('myqueryatom'), program))
+      asp='\n'.join(program)
+      weights=['{} {}\n'.format(fact, pasta_parser.probabilistic_facts[fact]) for fact in pasta_parser.probabilistic_facts]
+      if upper_prob:
+        up=upper_probability(args.i, args.q, asp, weights, args.e)
+        print('Upper probability: {}'.format(up))
+      if lower_prob:
+        lo=lower_probability(args.i, args.q, args.incons, asp, weights,args.e)
+        print('Lower probability: {}'.format(lo))
+
