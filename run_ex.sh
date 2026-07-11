@@ -14,4 +14,13 @@ python d4_ASP.py -i t3_109.phen-3.pert-50.mts.lp -c pmc -e ganak # 4.0
 python d4_ASP.py -i ex1pc_parsed_project.lp -c pmc # 2
 python d4_ASP.py -i ex1pc_parsed_project_all.lp -c pmc # 5
 python d4_ASP.py -i ex1pc.lp -q "q0" # up(q0)=0.88 lp(q0)=0.4
+python d4_ASP.py -i ex1pc.lp -q "q0" -incons # up(q0)=0.88 lp(q0)=0.4
 python d4_ASP.py -i ex1pc.lp -q "q0" -e ganak # up(q0)=0.88 lp(q0)=0.4
+python d4_ASP.py -i ex1pc.lp -q "q0" -e ganak -incons # up(q0)=0.88 lp(q0)=0.4
+python d4_ASP.py -i ex1pc.lp -q "q0" -l # 0.4
+python d4_ASP.py -i ex1pc.lp -q "q0" -l -incons # 0.4 
+python d4_ASP.py -i ex1pc.lp -q "q0" -u # 0.88
+python d4_ASP.py -i ex1pc.lp -q "q0" -l -e ganak # 0.4
+python d4_ASP.py -i ex1pc.lp -q "q0" -l -e ganak -incons # 0.4
+python d4_ASP.py -i ex1pc.lp -q "q0" -u -e ganak # 0.88
+
