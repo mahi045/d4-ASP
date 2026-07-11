@@ -39,7 +39,7 @@ cargo build --release
 cd $SCRIPT_DIR
 mkdir -p build
 cd build
-cmake -GNinja .. -DBUILD_MODE=$opt 
+cmake -GNinja .. -DBUILD_MODE=$opt
 ninja 
 
 # make a library of everything
