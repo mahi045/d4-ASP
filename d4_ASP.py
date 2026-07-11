@@ -4,49 +4,62 @@ import shutil
 import subprocess
 from pastasolver.pasta_parser import PastaParser
 from pastasolver.pasta_solver import Pasta
-def get_n_loop_atoms(file_out_cmodels):
-  lines=open(file_out_cmodels,'r').readlines()
+def get_n_loop_atoms(out_gringo):
+  lines=out_gringo.decode('utf-8').splitlines()
   for line in lines:
     if line.startswith("The number of loop atoms: "):
        return int(line.split()[5])
 
-def get_prob(file_out_counter):
-  lines=open(file_out_counter,'r').readlines()
+def get_prob(out):
+  lines=out.decode('utf-8').splitlines()
   line=lines[-1]
   return float(line.split()[-1])
 
-def get_count(file_out_counter):
-  lines=open(file_out_counter,'r').readlines()
+def get_count(out):
+  lines=out.decode('utf-8').splitlines()
   line=lines[-1]
   return int(line.split()[-1])
 
-def get_prob_ganak(file_out_counter):
-  lines=open(file_out_counter,'r').readlines()
+def get_prob_ganak(out):
+  lines=out.decode('utf-8').splitlines()
   line=lines[-3]
   return float(line.split()[-1])
 
-def get_count_ganak(file_out_counter):
-  lines=open(file_out_counter,'r').readlines()
+def get_count_ganak(out):
+  lines=out.decode('utf-8').splitlines()
   line=lines[-2]
   return int(line.split()[-1])
+
+def call_gringo(file):
+  out_gringo=subprocess.check_output(['gringo', '-o', 'smodels', file])
+  #gringo = subprocess.run(['gringo', '-o', 'smodels', file], stdout=subprocess.PIPE)
+  out=subprocess.check_output(['cmodels', '-dimacs', '-output', file], input=out_gringo)
+  return out
+  # gringo=subprocess.check_output(['gringo', '-o', 'smodels', file])
+  # #gringo = subprocess.run(['gringo', '-o', 'smodels', file], stdout=subprocess.PIPE)
+  # with open(file_out_cmodels, 'w') as out:
+  #   subprocess.run(['cmodels', '-dimacs', '-output', file], stdin=gringo, stdout=out)
 
 def call_counter(file):
   file_qcnf='qcnf_'+file+'.qcnf'
   file_out='qbfCounter_output_'+file+'.txt'
-  subprocess.run(['counter', '-i', file_qcnf, '--it', 'wqbf', '>', file_out], shell=True)
-  return get_prob(file_out)
+  print('counter -i {0} --it wqbf > {1}'.format(file_qcnf,file_out))
+  # subprocess.run(['counter','-i {0} --it wqbf > {1}'.format(file_qcnf,file_out)])
+  out=subprocess.check_output(['counter', '-i', file_qcnf, '--it', 'wqbf'])
+  return get_prob(out)
 
 def call_pcounter(file):
   file_qcnf='qcnf_'+file+'.qcnf'
-  file_out='qbfCounter_output_'+file+'.txt'
-  subprocess.run(['counter', '-i', file_qcnf, '--it', 'pqbf', '>', file_out], shell=True)
-  return int(get_count(file_out))
+  #file_out='qbfCounter_output_'+file+'.txt'
+  out=subprocess.check_output(['counter', '-i', file_qcnf, '--it', 'pqbf'])
+  return int(get_count(out))
 
 def call_mcounter(file):
   file_qcnf='qcnf_'+file+'.qcnf'
-  file_out='qbfCounter_output_'+file+'.txt'
-  subprocess.run(['counter', '-i', file_qcnf, '>', file_out], shell=True)
-  return get_count(file_out)
+#  file_out='qbfCounter_output_'+file+'.txt'
+#  with open(file_out, 'w') as out:
+  out=subprocess.check_output(['counter', '-i', file_qcnf])
+  return get_count(out)
 
 def call_pasta(file, query):
    solver=Pasta(file,query)
@@ -61,27 +74,27 @@ def call_external_counter(file, counter):
    
 def call_d4(file):
   file_qcnf='qcnf_'+file+'.qcnf'
-  file_out='D4_output_'+file+'.txt'
+  #file_out='D4_output_'+file+'.txt'
   file_weights=file_qcnf+'.d4.weights'
   file_projection=file_qcnf+'.d4.projection'
   #print('d4 {0} -mc -wFile={1} -fpv={2} > {3}'.format(file_qcnf,file_weights,file_projection,file_out))
-  subprocess.run(['d4', file_qcnf, '-mc', '-wFile={}'.format(file_weights), '-fpv={}'.format(file_projection), '>', file_out], shell=True)
-  #subprocess.run(['d4', file_qcnf, '-mc', '-wFile', file_weights, '-fpv', file_projection, '>', file_out], shell=True)
+  out=subprocess.check_output(['d4', file_qcnf, '-mc', '-wFile={}'.format(file_weights), '-fpv={}'.format(file_projection)])
+  #subprocess.run(['d4', file_qcnf, '-mc', '-wFile', file_weights, '-fpv', file_projection, '>', file_out])
   # todo:
   # check how to pass weights and projection files to d4
   # os.system('d4 {0} -mc > {1}'.format(file_qcnf,file_out))
-  return get_prob(file_out)
+  return get_prob(out)
 
 def call_ganak(file):
   file_qcnf='qcnf_'+file+'.qcnf'
-  file_out='Ganak_output_'+file+'.txt'
+  #file_out='Ganak_output_'+file+'.txt'
   # print("sed -n '/^c.p.show/!p' {0}|ganak --mode 1 > {1}".format(file_qcnf,file_out))
   # todo:
    # currently removing lines on projected variables because ganak   
    # does not seem to support them
   # os.system("sed -n '/^c.p.show/!p' {0}|ganak --mode 1 > {1}".format(file_qcnf,file_out))
-  subprocess.run(['ganak', '--mode', '1', file_qcnf, '>', file_out], shell=True)
-  return get_prob_ganak(file_out)
+  out=subprocess.check_output(['ganak', '--mode', '1', file_qcnf])
+  return get_prob_ganak(out)
 
 def call_external_counter_mc(file, counter):
    print("Using external model counter: {}".format(counter))
@@ -92,11 +105,11 @@ def call_external_counter_mc(file, counter):
    
 def call_d4_mc(file):
   file_qcnf='qcnf_'+file+'.qcnf'
-  file_out='D4_output_'+file+'.txt'
+  # file_out='D4_output_'+file+'.txt'
   # print('d4 {0} -mc > {1}'.format(file_qcnf,file_out))
   #os.system('d4 {0} -mc -wFile {1} -fpv {2} > {3}'.format(file_qcnf,file_weights,file_projection,file_out))
-  subprocess.run(['d4', file_qcnf, '-mc', '>', file_out], shell=True)
-  return get_count(file_out)
+  out=subprocess.check_output(['d4', file_qcnf, '-mc'])
+  return get_count(out)
 
 def call_ganak_mc(file):
   file_qcnf='qcnf_'+file+'.qcnf'
@@ -108,8 +121,11 @@ def call_ganak_mc(file):
   # does not seem to support them
 
   # print("sed -n '/^c.p.weight/!p'  {0}  | sed -n '/^c.t.pwmc/!p' | sed -n '/^c.p.show/!p' | ganak --mode 0 1> {1}".format(file_qcnf,file_out))
-  subprocess.run(['sed', '-n', '/^c.p.weight/!p', file_qcnf, '|', 'sed', '-n', '/^c.t.pwmc/!p', '|', 'sed', '-n', '/^c.p.show/!p', '|', 'ganak', '--mode', '0', '>', file_out], shell=True)
-  return get_count_ganak(file_out)
+  out_weight=subprocess.check_output(['sed', '-n', '/^c.p.weight/!p', file_qcnf])
+  out_pwmc=subprocess.check_output(['sed', '-n', '/^c.t.pwmc/!p'], input=out_weight)
+  out_show=subprocess.check_output(['sed', '-n', '/^c.p.show/!p'], input=out_pwmc)
+  out=subprocess.check_output(['ganak', '--mode', '0'], input=out_show)
+  return get_count_ganak(out)
 
 
 
@@ -193,12 +209,12 @@ parser.add_argument('-u','--up', help='computing upper probability only', defaul
 parser.add_argument('-incons','--incons', help='consider also inconsistent worlds for the lower probability', default=False, required=False, nargs='?')
 
 args = parser.parse_args()
-print(args)
 
 if args.c=="mc":
-    file_out_cmodels=args.i+'.cmodels.out'
-    subprocess.run('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(args.i,file_out_cmodels), shell=True)
-    n_loop_atoms=get_n_loop_atoms(file_out_cmodels)
+    #file_out_cmodels=args.i+'.cmodels.out'
+    out_gringo=call_gringo(args.i)
+#    subprocess.run(['gringo', '-o', 'smodels', args.i, '|', 'cmodels', '-dimacs', '-output', args.i, '>', file_out_cmodels], shell=True)
+    n_loop_atoms=get_n_loop_atoms(out_gringo)
     if n_loop_atoms:
         mc=call_mcounter(args.i)
     else:
@@ -210,22 +226,22 @@ else:
       outfileind = args.i
 #      outfileind_p = args.i.split(".lp")[0] + "_proj.lp"
 
-      file_up = args.i.split(".lp")[0] + "_pc.lp"
-      file_weights_up = "qcnf_" + file_up + ".qcnf.weights"
-      print(file_weights_up)
-      weights_proj(outfileind, file_up, file_weights_up)
+      file = args.i.split(".lp")[0] + "_pc.lp"
+      file_weights = "qcnf_" + file + ".qcnf.weights"
+      #print(file_weights_up)
+      weights_proj(outfileind, file, file_weights)
 
-      file_up_out_cmodels = file_up + ".cmodels.out"
+      # file_up_out_cmodels = file_up + ".cmodels.out"
 
-      print("Program for projected count")
-      subprocess.run('gringo -o smodels {0} | cmodels -dimacs -pmc -output {0} > {1}'.format(file_up,file_up_out_cmodels), shell=True)
-      print('gringo -o smodels {0} | cmodels -dimacs -pmc -output {0} > {1}'.format(file_up,file_up_out_cmodels))
+      #print("Program for projected count")
+      out_gringo=call_gringo(file)
+      # print('gringo -o smodels {0} | cmodels -dimacs -pmc -output {0} > {1}'.format(file_up,file_up_out_cmodels))
 
-      n_loop_atoms_up = get_n_loop_atoms(file_up_out_cmodels)
-      if n_loop_atoms_up:
-          up_p = call_pcounter(file_up)
+      n_loop_atoms = get_n_loop_atoms(out_gringo)
+      if n_loop_atoms:
+          up_p = call_pcounter(file)
       else:
-          up_p = call_external_counter_mc(file_up, args.e) 
+          up_p = call_external_counter_mc(file, args.e) 
 
       print("Projected count: {}".format(up_p))
     else:
@@ -258,7 +274,7 @@ else:
           asp='\n'.join(program)
           file_weights_up='qcnf_'+file_up+'.qcnf.weights'
 
-          print(file_weights_up)
+          #print(file_weights_up)
           fw=open(file_weights_up, "w")
           for fact in pasta_parser.probabilistic_facts:
                 fw.write(fact+' '+str(pasta_parser.probabilistic_facts[fact])+'\n')
@@ -269,13 +285,16 @@ else:
             fu.write('\n')
             fu.write(':- not '+args.q+'.\n')
             fu.close()
-            file_up_out_cmodels=file_up+'.cmodels.out'
-            print("Program for upper probability")
+            #file_up_out_cmodels=file_up+'.cmodels.out'
+            #print("Program for upper probability")
+            #print('gringo', '-o', 'smodels', file_up, '|', 'cmodels', '-dimacs', '-output', file_up, '>', file_up_out_cmodels)
+
             #os.system('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_up,file_up_out_cmodels))
-            subprocess.run('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_up,file_up_out_cmodels), shell=True)
-            print('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_up,file_up_out_cmodels))
-            n_loop_atoms_up=get_n_loop_atoms(file_up_out_cmodels)
+            out_gringo_up=call_gringo(file_up)
+            #subprocess.run(['gringo', '-o', 'smodels', file_up, '|', 'cmodels', '-dimacs', '-output', file_up, '>', file_up_out_cmodels], shell=True)
+            n_loop_atoms_up=get_n_loop_atoms(out_gringo_up)
             eliminatedweight_up=compute_weight("qcnf_"+file_up+".qcnf.eliminated_weight")
+            print('n_loop_atoms_up: {}'.format(n_loop_atoms_up))
             if n_loop_atoms_up:
               up_p=call_counter(file_up)*eliminatedweight_up
             else:
@@ -294,12 +313,13 @@ else:
             file_weights_lo='qcnf_'+file_lo+'.qcnf.weights'
             file_weights_incons='qcnf_'+file_incons+'.qcnf.weights'
             shutil.copy(file_weights_up,file_weights_lo) 
-            file_lo_out_cmodels=file_lo+'.cmodels.out'
-            file_incons_out_cmodels=file_incons+'.cmodels.out'
-            print("Program for lower probability")
-            subprocess.run('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_lo,file_lo_out_cmodels), shell=True)
-            print('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_lo,file_lo_out_cmodels))
-            n_loop_atoms_lo=get_n_loop_atoms(file_lo_out_cmodels)
+            # file_lo_out_cmodels=file_lo+'.cmodels.out'
+            # file_incons_out_cmodels=file_incons+'.cmodels.out'
+            #print("Program for lower probability")
+            #print('gringo', '-o', 'smodels', file_lo, '|', 'cmodels', '-dimacs', '-output', file_lo, '>', file_lo_out_cmodels)
+            out_gringo_lo=call_gringo(file_lo)
+            n_loop_atoms_lo=get_n_loop_atoms(out_gringo_lo)
+            print('n_loop_atoms_lo: {}'.format(n_loop_atoms_lo))
             eliminatedweight_lo=compute_weight("qcnf_"+file_lo+".qcnf.eliminated_weight")
 
             if args.incons==False:
@@ -308,14 +328,18 @@ else:
               fi.write('\n')
               fi.close()
               shutil.copy(file_weights_up,file_weights_incons)    
-              print("Program for inconsistent world probability")
-              subprocess.run('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_incons,file_incons_out_cmodels), shell=True)
-              print('gringo -o smodels {0} | cmodels -dimacs -output {0} > {1}'.format(file_incons,file_incons_out_cmodels))
+              # print("Program for inconsistent world probability")
+              # print('gringo', '-o', 'smodels', file_incons, '|', 'cmodels', '-dimacs', '-output', file_incons, '>', file_incons_out_cmodels)
+
+              out_gringo_inc=call_gringo(file_incons)
+              n_loop_atoms_inc=get_n_loop_atoms(out_gringo_inc)
+              print('n_loop_atoms_inc: {}'.format(n_loop_atoms_inc))  
               eliminatedweight_incons=compute_weight("qcnf_"+file_incons+".qcnf.eliminated_weight")
-              if n_loop_atoms_lo:
+              if n_loop_atoms_inc:
                 incons_p=1-call_counter(file_incons)*eliminatedweight_incons
               else:
                 incons_p=1-call_external_counter(file_incons, args.e)*eliminatedweight_incons
+              #print('Inconsistent world probability of query {}'.format(incons_p))
             else:
               incons_p=0
 
