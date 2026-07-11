@@ -57,7 +57,11 @@ $ cp cmodels $HOME/local/bin
 ```
 python test.py
 ```
-
+to test the algorithm as a module and as a standalone program or
+```
+python test.py -nc
+```
+in case you don't need to test the standalone program.
 ## How to use
 
 ```
