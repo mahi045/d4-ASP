@@ -7,9 +7,12 @@ SRCS := $(shell find $(SRC_DIRS) -name *.cpp)
 OBJS := $(SRCS:%=$(BUILD_DIR)/%.o)
 DEPS := $(OBJS:.o=.d)
 
-CPPFLAGS ?= -MMD -MP
-LIBS := -Wl,-R../build/ ../build/libd4.a -lboost_program_options -lz -lgmpxx -lgmp 
+CPPFLAGS ?= -MMD -MP -fpermissive
+
+
+LIBS := -Wl,-R../build/  ../build/libd4.a ../3rdParty/depqbf/libqdpll.a     -lboost_program_options -lz -lgmpxx -lgmp 
 INCLUDES := -I../
+
 
 s: $(BUILD_DIR)/$(EXEC)
 p: $(BUILD_DIR)/$(EXEC)_profile

@@ -35,6 +35,7 @@ class OptionQbfCounter {
   OptionSpecManager optionSpecManager;
   OptionBranchingHeuristic optionBranchingHeuristic;
   OptionPartitioningHeuristic optionPartitioningHeuristic;
+  ProblemType optionProblemInputType;
 
   /**
    * @brief Construct a new object with the default parameter.

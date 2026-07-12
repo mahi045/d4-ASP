@@ -1,0 +1,118 @@
+%input predicates:
+%pos(C,V) -> variable V occurs positively within DNF TERM C
+%neg(C,V) -> variable V occurs negatively within DNF TERM C
+%all(V) -> all quantified variable
+
+t(V) | f(V) :- pos(_,V).
+t(V) | f(V) :- neg(_,V).
+
+t(V) :- sat, all(V).
+f(V) :- sat, all(V).
+
+:- not sat.
+
+sat(C,V) :- pos(C,V), t(V).
+sat(C,V) :- neg(C,V), f(V).
+
+sat :- sat(C,V1), sat(C,V2), sat(C,V3), V1 < V2, V2 < V3.
+all(v24). all(v25). all(v26). all(v27). all(v28). all(v29). all(v30). all(v31). all(v32). all(v33). all(v34). all(v35). all(v36). all(v37). all(v38). all(v39). all(v40). all(v41). all(v42). all(v43). all(v44). all(v45). all(v46). 
+neg(t1, v9). neg(t1, v17). pos(t1, v24). 
+pos(t2, v2). pos(t2, v19). pos(t2, v24). 
+pos(t3, v10). neg(t3, v20). pos(t3, v24). 
+neg(t4, v18). pos(t4, v22). pos(t4, v24). 
+neg(t5, v12). pos(t5, v13). neg(t5, v24). 
+neg(t6, v14). pos(t6, v18). neg(t6, v24). 
+pos(t7, v4). pos(t7, v9). pos(t7, v25). 
+pos(t8, v3). neg(t8, v15). pos(t8, v25). 
+neg(t9, v12). neg(t9, v20). pos(t9, v25). 
+neg(t10, v22). pos(t10, v23). pos(t10, v26). 
+pos(t11, v4). pos(t11, v8). neg(t11, v26). 
+pos(t12, v5). pos(t12, v16). neg(t12, v26). 
+pos(t13, v8). neg(t13, v16). neg(t13, v26). 
+pos(t14, v5). neg(t14, v11). pos(t14, v27). 
+neg(t15, v8). neg(t15, v19). pos(t15, v27). 
+neg(t16, v3). pos(t16, v18). neg(t16, v27). 
+neg(t17, v17). neg(t17, v19). neg(t17, v27). 
+pos(t18, v6). pos(t18, v21). neg(t18, v27). 
+pos(t19, v8). pos(t19, v17). pos(t19, v28). 
+pos(t20, v12). neg(t20, v17). pos(t20, v28). 
+neg(t21, v4). neg(t21, v18). pos(t21, v28). 
+neg(t22, v8). pos(t22, v19). pos(t22, v28). 
+neg(t23, v16). neg(t23, v20). pos(t23, v28). 
+neg(t24, v4). pos(t24, v13). neg(t24, v28). 
+neg(t25, v5). neg(t25, v14). neg(t25, v28). 
+neg(t26, v10). neg(t26, v14). neg(t26, v28). 
+neg(t27, v17). neg(t27, v22). neg(t27, v28). 
+neg(t28, v8). pos(t28, v22). pos(t28, v29). 
+neg(t29, v6). pos(t29, v19). neg(t29, v29). 
+pos(t30, v18). pos(t30, v19). neg(t30, v30). 
+pos(t31, v7). pos(t31, v21). neg(t31, v30). 
+pos(t32, v2). neg(t32, v8). pos(t32, v31). 
+neg(t33, v6). pos(t33, v9). pos(t33, v31). 
+neg(t34, v7). pos(t34, v11). neg(t34, v31). 
+pos(t35, v2). pos(t35, v17). neg(t35, v31). 
+neg(t36, v5). neg(t36, v19). neg(t36, v31). 
+pos(t37, v5). pos(t37, v8). pos(t37, v32). 
+neg(t38, v11). neg(t38, v15). pos(t38, v32). 
+neg(t39, v14). pos(t39, v19). pos(t39, v32). 
+neg(t40, v11). neg(t40, v12). neg(t40, v32). 
+pos(t41, v11). pos(t41, v16). neg(t41, v32). 
+neg(t42, v19). neg(t42, v21). neg(t42, v32). 
+pos(t43, v2). neg(t43, v22). neg(t43, v32). 
+neg(t44, v4). neg(t44, v16). pos(t44, v33). 
+pos(t45, v3). pos(t45, v19). pos(t45, v33). 
+neg(t46, v1). pos(t46, v4). neg(t46, v33). 
+neg(t47, v1). pos(t47, v12). neg(t47, v33). 
+pos(t48, v6). pos(t48, v10). pos(t48, v34). 
+neg(t49, v21). neg(t49, v23). pos(t49, v34). 
+neg(t50, v5). neg(t50, v13). neg(t50, v34). 
+neg(t51, v6). neg(t51, v15). neg(t51, v34). 
+neg(t52, v14). neg(t52, v15). neg(t52, v34). 
+neg(t53, v9). neg(t53, v19). neg(t53, v34). 
+neg(t54, v15). pos(t54, v18). pos(t54, v35). 
+neg(t55, v15). pos(t55, v20). pos(t55, v35). 
+pos(t56, v7). neg(t56, v22). pos(t56, v35). 
+neg(t57, v5). pos(t57, v23). pos(t57, v35). 
+neg(t58, v7). pos(t58, v16). neg(t58, v35). 
+pos(t59, v7). neg(t59, v15). pos(t59, v36). 
+neg(t60, v13). neg(t60, v15). pos(t60, v36). 
+neg(t61, v18). pos(t61, v19). pos(t61, v36). 
+pos(t62, v8). pos(t62, v14). neg(t62, v36). 
+neg(t63, v7). neg(t63, v13). pos(t63, v37). 
+neg(t64, v11). neg(t64, v15). pos(t64, v37). 
+neg(t65, v11). neg(t65, v12). neg(t65, v37). 
+pos(t66, v6). neg(t66, v13). neg(t66, v37). 
+pos(t67, v18). pos(t67, v20). neg(t67, v37). 
+neg(t68, v8). pos(t68, v9). pos(t68, v38). 
+pos(t69, v14). pos(t69, v20). pos(t69, v38). 
+neg(t70, v7). neg(t70, v8). neg(t70, v38). 
+neg(t71, v1). neg(t71, v9). pos(t71, v39). 
+neg(t72, v4). pos(t72, v18). pos(t72, v39). 
+pos(t73, v10). neg(t73, v19). pos(t73, v39). 
+neg(t74, v6). neg(t74, v12). neg(t74, v39). 
+neg(t75, v11). pos(t75, v18). neg(t75, v39). 
+neg(t76, v13). pos(t76, v23). neg(t76, v39). 
+pos(t77, v7). neg(t77, v14). pos(t77, v40). 
+neg(t78, v18). neg(t78, v21). pos(t78, v40). 
+pos(t79, v11). pos(t79, v19). neg(t79, v40). 
+pos(t80, v10). pos(t80, v15). pos(t80, v41). 
+neg(t81, v4). neg(t81, v5). neg(t81, v41). 
+pos(t82, v4). pos(t82, v13). neg(t82, v41). 
+neg(t83, v6). neg(t83, v14). neg(t83, v41). 
+neg(t84, v10). neg(t84, v22). pos(t84, v42). 
+neg(t85, v2). pos(t85, v5). neg(t85, v42). 
+pos(t86, v4). neg(t86, v15). neg(t86, v42). 
+pos(t87, v13). pos(t87, v18). neg(t87, v42). 
+pos(t88, v2). neg(t88, v5). neg(t88, v43). 
+neg(t89, v3). pos(t89, v5). pos(t89, v44). 
+neg(t90, v5). neg(t90, v19). pos(t90, v44). 
+pos(t91, v1). pos(t91, v21). neg(t91, v44). 
+pos(t92, v16). pos(t92, v20). pos(t92, v45). 
+pos(t93, v6). pos(t93, v11). neg(t93, v45). 
+neg(t94, v4). pos(t94, v14). neg(t94, v45). 
+pos(t95, v11). pos(t95, v18). neg(t95, v45). 
+neg(t96, v6). neg(t96, v20). neg(t96, v45). 
+pos(t97, v14). neg(t97, v23). pos(t97, v46). 
+neg(t98, v3). pos(t98, v6). neg(t98, v46). 
+neg(t99, v13). neg(t99, v15). neg(t99, v46). 
+pos(t100, v14). neg(t100, v15). neg(t100, v46). 

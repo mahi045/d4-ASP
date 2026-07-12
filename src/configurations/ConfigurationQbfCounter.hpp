@@ -34,5 +34,6 @@ class ConfigurationQbfCounter : public Configuration {
   ConfigurationSpec spec;
   ConfigurationBranchingHeuristic branchingHeuristic;
   ConfigurationPartitioningHeuristic partitioningHeuristic;
+  ProblemType problemInputType;
 };
 }  // namespace d4

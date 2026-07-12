@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.1)
+cmake_minimum_required(VERSION 3.5)
 
 # set the project name and version
 project(D4 VERSION 0.1)
@@ -23,13 +23,32 @@ file(GLOB_RECURSE INCLUDES ./src/**.hpp)
 set(SRCS ${SOURCES})
 set(HEADERS ${INCLUDES})
 
-set(Boost_USE_STATIC_LIBS ON)
 INCLUDE_DIRECTORIES(${CMAKE_SOURCE_DIR})
 INCLUDE_DIRECTORIES(${CMAKE_SOURCE_DIR}/3rdParty/glucose-3.0/)
 INCLUDE_DIRECTORIES(${CMAKE_SOURCE_DIR}/3rdParty/kahypar/)
 INCLUDE_DIRECTORIES(${CMAKE_SOURCE_DIR}/3rdParty/bipe/)
 
+# 1. find boost headers (Header-only search)
+set(Boost_USE_STATIC_LIBS ON) 
+find_package(Boost REQUIRED)
+
+# 2. find the precompiled program_options library manually using module paths
+find_library(BOOST_PO_LIBRARY NAMES boost_program_options PATHS ENV BOOST_ROOT ENV BOOST_DIR PATH_SUFFIXES lib lib64)
+
+
 INCLUDE_DIRECTORIES(${Boost_INCLUDE_DIRS})
+
+# find the paths of GMP in the system or in the Spack paths
+find_path(GMP_INCLUDE_DIR NAMES gmp.h)
+find_library(GMP_LIBRARY NAMES gmp)
+
+# verify that GMP has been found
+if(NOT GMP_INCLUDE_DIR OR NOT GMP_LIBRARY)
+    message(FATAL_ERROR "Libreria GMP non trovata. Assicurati di aver caricato il modulo")
+endif()
+
+# Aggiunge le directory di inclusione per Boost e GMP
+INCLUDE_DIRECTORIES(${GMP_INCLUDE_DIR})
 
 if (NOT DEFINED BUILD_MODE)
    set(BUILD_MODE 1)

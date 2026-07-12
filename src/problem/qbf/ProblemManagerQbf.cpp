@@ -32,8 +32,13 @@ ProblemManagerQbf::ProblemManagerQbf(const std::string &nameFile) {
   ParserQDimacs parser;
   m_nbVar = parser.parse_QDIMACS(nameFile, this);
 
-  m_weightLit.resize((m_nbVar + 1) << 1, 1);
-  m_weightVar.resize(m_nbVar + 1, 2);
+//  m_weightLit.resize((m_nbVar + 1) << 1, 1);
+  m_weightVar.resize(m_nbVar + 1, 1);
+  for (unsigned i = 0; i <= m_nbVar; i++)
+    m_weightVar[i] = m_weightLit[i << 1] + m_weightLit[(i << 1) + 1];
+  //for (unsigned i = 0; i <= m_nbVar; i++)
+    //std::cout << "c weight lit " << i << " " << m_weightLit[i << 1].convert_to<double>() << " "
+    //          << m_weightLit[(i << 1) + 1].convert_to<double>() << std::endl;
 }  // constructor
 
 /**

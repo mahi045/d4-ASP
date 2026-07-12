@@ -39,7 +39,8 @@ class Parsing {
 
   static void parseNextWeightedLits(BufferRead &in,
                                     std::vector<mpz::mpf_float> &weightLit);
-
+  static void parseNextWeightedLits(BufferRead &in,
+                                    std::vector<mpz::mpf_float> &weightLit, std::vector<bool> &projectedVars);
   static void parseRandonVars(BufferRead &in,
                               std::vector<mpz::mpf_float> &weightLit,
                               std::vector<Var> &vars);

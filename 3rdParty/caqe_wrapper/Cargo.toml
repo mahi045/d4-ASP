@@ -1,0 +1,11 @@
+[package]
+name = "caqe_wrapper"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "caqe_wrapper"
+crate-type = ["staticlib"]
+
+[dependencies]
+caqe = { git = "https://github.com/ltentrup/caqe", default-features = false }

@@ -1,0 +1,1142 @@
+strategic(Y) ; strategic(Z) :- produced_by(X,Y,Z).
+strategic(W) :- controlled_by(W,X,Y,Z), strategic(X), strategic(Y), strategic(Z). 
+
+:- not strategic(1).
+:- not strategic(2).
+
+#show strategic/1.
+controlled_by(1,220,75,24).
+controlled_by(1,220,75,65).
+controlled_by(2,92,92,92).
+controlled_by(3,184,21,21).
+controlled_by(4,151,146,146).
+controlled_by(4,151,233,233).
+controlled_by(5,234,234,234).
+controlled_by(6,82,37,16).
+controlled_by(7,87,87,87).
+controlled_by(8,81,198,171).
+controlled_by(8,81,220,21).
+controlled_by(9,147,168,115).
+controlled_by(9,147,194,85).
+controlled_by(10,245,245,245).
+controlled_by(11,181,60,37).
+controlled_by(11,181,162,73).
+controlled_by(12,179,84,84).
+controlled_by(12,179,61,61).
+controlled_by(13,66,79,242).
+controlled_by(14,155,148,148).
+controlled_by(14,155,137,100).
+controlled_by(15,223,90,55).
+controlled_by(15,223,232,207).
+controlled_by(16,207,62,62).
+controlled_by(16,207,81,58).
+controlled_by(17,81,144,144).
+controlled_by(18,180,135,236).
+controlled_by(19,237,66,66).
+controlled_by(19,237,185,185).
+controlled_by(20,202,202,202).
+controlled_by(21,110,47,114).
+controlled_by(22,73,222,222).
+controlled_by(22,73,117,117).
+controlled_by(23,160,135,14).
+controlled_by(24,87,134,134).
+controlled_by(24,87,3,3).
+controlled_by(25,214,193,193).
+controlled_by(26,27,142,231).
+controlled_by(26,27,172,193).
+controlled_by(27,197,70,70).
+controlled_by(27,197,107,36).
+controlled_by(28,227,198,198).
+controlled_by(28,227,165,222).
+controlled_by(29,21,172,239).
+controlled_by(29,21,22,217).
+controlled_by(30,35,188,185).
+controlled_by(30,35,119,230).
+controlled_by(31,226,175,175).
+controlled_by(32,119,100,100).
+controlled_by(32,119,107,107).
+controlled_by(33,230,121,4).
+controlled_by(33,230,121,129).
+controlled_by(34,36,97,128).
+controlled_by(35,83,96,9).
+controlled_by(35,83,82,77).
+controlled_by(36,29,29,29).
+controlled_by(37,87,98,7).
+controlled_by(37,87,208,49).
+controlled_by(38,235,202,202).
+controlled_by(38,235,75,75).
+controlled_by(39,118,221,104).
+controlled_by(39,118,221,113).
+controlled_by(40,240,219,248).
+controlled_by(41,149,174,174).
+controlled_by(42,130,147,108).
+controlled_by(42,130,209,10).
+controlled_by(43,62,201,201).
+controlled_by(44,113,204,204).
+controlled_by(45,250,245,118).
+controlled_by(46,55,198,198).
+controlled_by(47,176,176,176).
+controlled_by(48,210,165,90).
+controlled_by(49,199,90,90).
+controlled_by(49,199,61,42).
+controlled_by(50,77,44,79).
+controlled_by(50,77,104,131).
+controlled_by(51,97,56,56).
+controlled_by(52,44,221,221).
+controlled_by(53,141,34,241).
+controlled_by(53,141,178,233).
+controlled_by(54,221,140,140).
+controlled_by(55,48,93,28).
+controlled_by(55,48,93,157).
+controlled_by(56,216,51,122).
+controlled_by(56,216,51,5).
+controlled_by(57,104,157,157).
+controlled_by(58,217,170,170).
+controlled_by(58,217,25,18).
+controlled_by(59,115,100,247).
+controlled_by(59,115,2,199).
+controlled_by(60,105,116,116).
+controlled_by(61,150,45,45).
+controlled_by(62,67,244,244).
+controlled_by(62,67,97,97).
+controlled_by(63,138,193,92).
+controlled_by(63,138,193,119).
+controlled_by(64,124,167,96).
+controlled_by(64,124,45,148).
+controlled_by(65,36,29,236).
+controlled_by(66,81,122,122).
+controlled_by(67,54,61,182).
+controlled_by(67,54,61,151).
+controlled_by(68,146,237,18).
+controlled_by(68,146,237,93).
+controlled_by(69,92,199,178).
+controlled_by(69,92,199,219).
+controlled_by(70,118,118,118).
+controlled_by(71,176,209,80).
+controlled_by(71,176,209,173).
+controlled_by(72,64,64,64).
+controlled_by(73,188,3,3).
+controlled_by(74,177,177,177).
+controlled_by(75,9,190,190).
+controlled_by(76,40,113,44).
+controlled_by(76,40,113,173).
+controlled_by(77,30,79,79).
+controlled_by(77,30,80,154).
+controlled_by(78,201,18,18).
+controlled_by(78,201,103,52).
+controlled_by(79,191,166,166).
+controlled_by(79,191,177,177).
+controlled_by(80,74,215,215).
+controlled_by(81,25,138,138).
+controlled_by(81,25,23,23).
+controlled_by(82,84,71,32).
+controlled_by(83,199,174,87).
+controlled_by(83,199,8,75).
+controlled_by(84,249,182,21).
+controlled_by(84,249,184,201).
+controlled_by(85,131,138,138).
+controlled_by(86,30,117,117).
+controlled_by(87,69,69,69).
+controlled_by(88,11,190,190).
+controlled_by(89,30,195,44).
+controlled_by(89,30,219,206).
+controlled_by(90,72,145,54).
+controlled_by(90,72,169,172).
+controlled_by(91,48,181,158).
+controlled_by(91,48,181,47).
+controlled_by(92,246,75,126).
+controlled_by(92,246,185,40).
+controlled_by(93,250,250,250).
+controlled_by(94,246,233,202).
+controlled_by(94,246,233,27).
+controlled_by(95,52,33,33).
+controlled_by(96,7,166,166).
+controlled_by(97,230,27,60).
+controlled_by(97,230,73,130).
+controlled_by(98,82,179,179).
+controlled_by(99,57,140,140).
+controlled_by(99,57,105,105).
+controlled_by(100,94,167,60).
+controlled_by(100,94,89,70).
+controlled_by(101,152,152,152).
+controlled_by(102,60,241,100).
+controlled_by(102,60,241,177).
+controlled_by(103,80,131,184).
+controlled_by(104,219,54,54).
+controlled_by(104,219,57,57).
+controlled_by(105,202,195,118).
+controlled_by(105,202,163,48).
+controlled_by(106,152,49,148).
+controlled_by(107,229,166,166).
+controlled_by(107,229,193,193).
+controlled_by(108,220,177,177).
+controlled_by(109,203,48,48).
+controlled_by(109,203,79,218).
+controlled_by(110,21,144,144).
+controlled_by(111,132,239,220).
+controlled_by(111,132,193,210).
+controlled_by(112,242,225,92).
+controlled_by(113,57,50,50).
+controlled_by(113,57,233,233).
+controlled_by(114,248,77,242).
+controlled_by(114,248,77,47).
+controlled_by(115,168,127,92).
+controlled_by(115,168,41,228).
+controlled_by(116,84,81,81).
+controlled_by(117,57,72,72).
+controlled_by(117,57,153,153).
+controlled_by(118,174,235,66).
+controlled_by(118,174,135,170).
+controlled_by(119,210,111,124).
+controlled_by(119,210,99,224).
+controlled_by(120,116,197,197).
+controlled_by(121,65,54,54).
+controlled_by(121,65,149,149).
+controlled_by(122,202,75,100).
+controlled_by(122,202,75,201).
+controlled_by(123,48,48,48).
+controlled_by(124,140,147,147).
+controlled_by(125,199,214,214).
+controlled_by(126,154,113,10).
+controlled_by(126,154,113,53).
+controlled_by(127,52,13,13).
+controlled_by(128,97,97,97).
+controlled_by(129,211,212,212).
+controlled_by(130,228,91,160).
+controlled_by(130,228,73,156).
+controlled_by(131,140,19,192).
+controlled_by(131,140,19,83).
+controlled_by(132,90,41,216).
+controlled_by(132,90,81,170).
+controlled_by(133,16,16,16).
+controlled_by(134,32,59,116).
+controlled_by(134,32,59,125).
+controlled_by(135,46,46,46).
+controlled_by(136,228,147,206).
+controlled_by(136,228,147,113).
+controlled_by(137,132,145,210).
+controlled_by(137,132,213,184).
+controlled_by(138,98,98,98).
+controlled_by(139,142,225,108).
+controlled_by(139,142,225,219).
+controlled_by(140,36,85,210).
+controlled_by(140,36,85,53).
+controlled_by(141,156,183,183).
+controlled_by(142,173,44,44).
+controlled_by(142,173,117,48).
+controlled_by(143,127,142,142).
+controlled_by(144,18,67,67).
+controlled_by(145,57,57,57).
+controlled_by(146,209,220,197).
+controlled_by(146,209,114,247).
+controlled_by(147,83,168,45).
+controlled_by(147,83,174,181).
+controlled_by(148,105,64,64).
+controlled_by(148,105,59,59).
+controlled_by(149,174,174,174).
+controlled_by(150,4,7,204).
+controlled_by(150,4,7,171).
+controlled_by(151,50,227,87).
+controlled_by(151,50,102,55).
+controlled_by(152,191,100,43).
+controlled_by(152,191,154,113).
+controlled_by(153,155,218,218).
+controlled_by(154,248,95,234).
+controlled_by(154,248,95,155).
+controlled_by(155,158,153,32).
+controlled_by(155,158,153,249).
+controlled_by(156,176,201,238).
+controlled_by(157,175,110,110).
+controlled_by(157,175,87,86).
+controlled_by(158,79,102,102).
+controlled_by(158,79,179,10).
+controlled_by(159,169,232,232).
+controlled_by(159,169,221,142).
+controlled_by(160,221,221,221).
+controlled_by(161,121,121,121).
+controlled_by(162,141,141,141).
+controlled_by(163,93,208,208).
+controlled_by(164,126,27,180).
+controlled_by(164,126,157,138).
+controlled_by(165,174,73,73).
+controlled_by(166,43,104,104).
+controlled_by(166,43,193,142).
+controlled_by(167,171,84,229).
+controlled_by(167,171,148,161).
+controlled_by(168,177,177,177).
+controlled_by(169,103,166,166).
+controlled_by(169,103,239,36).
+controlled_by(170,55,146,146).
+controlled_by(171,102,17,128).
+controlled_by(171,102,147,200).
+controlled_by(172,72,185,2).
+controlled_by(172,72,9,248).
+controlled_by(173,50,50,50).
+controlled_by(174,14,215,22).
+controlled_by(175,187,160,160).
+controlled_by(176,134,179,44).
+controlled_by(176,134,235,150).
+controlled_by(177,64,211,36).
+controlled_by(177,64,45,242).
+controlled_by(178,134,27,98).
+controlled_by(178,134,189,182).
+controlled_by(179,100,100,100).
+controlled_by(180,40,83,218).
+controlled_by(180,40,83,111).
+controlled_by(181,112,112,112).
+controlled_by(182,170,149,149).
+controlled_by(183,35,102,102).
+controlled_by(183,35,155,155).
+controlled_by(184,102,213,26).
+controlled_by(184,102,213,229).
+controlled_by(185,218,11,20).
+controlled_by(185,218,149,48).
+controlled_by(186,226,191,178).
+controlled_by(186,226,113,32).
+controlled_by(187,100,100,100).
+controlled_by(188,238,229,140).
+controlled_by(189,49,184,227).
+controlled_by(189,49,80,223).
+controlled_by(190,225,102,102).
+controlled_by(190,225,55,55).
+controlled_by(191,98,125,125).
+controlled_by(192,127,184,184).
+controlled_by(192,127,17,180).
+controlled_by(193,209,34,34).
+controlled_by(193,209,233,233).
+controlled_by(194,156,119,119).
+controlled_by(195,29,84,84).
+controlled_by(195,29,7,166).
+controlled_by(196,197,214,214).
+controlled_by(197,128,117,117).
+controlled_by(198,31,31,31).
+controlled_by(199,131,52,52).
+controlled_by(200,138,75,44).
+controlled_by(200,138,75,37).
+controlled_by(201,60,55,102).
+controlled_by(202,155,155,155).
+controlled_by(203,181,72,72).
+controlled_by(204,206,105,216).
+controlled_by(204,206,33,96).
+controlled_by(205,152,227,227).
+controlled_by(206,35,35,35).
+controlled_by(207,11,230,230).
+controlled_by(207,11,163,163).
+controlled_by(208,4,4,4).
+controlled_by(209,196,73,162).
+controlled_by(209,196,157,192).
+controlled_by(210,248,189,222).
+controlled_by(211,207,48,48).
+controlled_by(212,200,185,250).
+controlled_by(212,200,185,95).
+controlled_by(213,136,187,128).
+controlled_by(213,136,195,248).
+controlled_by(214,118,1,154).
+controlled_by(214,118,235,152).
+controlled_by(215,154,95,26).
+controlled_by(215,154,95,165).
+controlled_by(216,132,59,250).
+controlled_by(216,132,1,122).
+controlled_by(217,128,229,202).
+controlled_by(217,128,172,97).
+controlled_by(218,23,58,58).
+controlled_by(218,23,185,88).
+controlled_by(219,75,2,125).
+controlled_by(219,75,224,103).
+controlled_by(220,83,212,123).
+controlled_by(220,83,146,11).
+controlled_by(221,173,173,173).
+controlled_by(222,95,170,170).
+controlled_by(222,95,245,30).
+controlled_by(223,141,132,143).
+controlled_by(223,141,110,61).
+controlled_by(224,221,62,62).
+controlled_by(224,221,7,72).
+controlled_by(225,169,116,116).
+controlled_by(226,20,107,107).
+controlled_by(226,20,65,65).
+controlled_by(227,8,33,212).
+controlled_by(228,81,164,229).
+controlled_by(228,81,92,7).
+controlled_by(229,113,113,113).
+controlled_by(230,25,212,212).
+controlled_by(231,242,141,141).
+controlled_by(232,119,119,119).
+controlled_by(233,123,182,182).
+controlled_by(234,62,101,101).
+controlled_by(235,191,191,191).
+controlled_by(236,141,52,52).
+controlled_by(236,141,159,206).
+controlled_by(237,25,246,69).
+controlled_by(237,25,250,17).
+controlled_by(238,37,148,148).
+controlled_by(238,37,3,3).
+controlled_by(239,54,151,40).
+controlled_by(239,54,65,168).
+controlled_by(240,182,77,16).
+controlled_by(240,182,77,69).
+controlled_by(241,172,173,2).
+controlled_by(242,237,44,44).
+controlled_by(243,136,1,148).
+controlled_by(244,131,58,241).
+controlled_by(244,131,86,145).
+controlled_by(245,67,67,67).
+controlled_by(246,249,166,166).
+controlled_by(246,249,5,242).
+controlled_by(247,169,169,169).
+controlled_by(248,11,240,67).
+controlled_by(248,11,140,209).
+controlled_by(249,235,156,156).
+controlled_by(249,235,109,194).
+controlled_by(250,85,52,52).
+controlled_by(250,85,99,99).
+produced_by(p1, 41,200).
+produced_by(p2, 189,242).
+produced_by(p3, 109,150).
+produced_by(p4, 79,122).
+produced_by(p5, 207,96).
+produced_by(p6, 75,148).
+produced_by(p7, 203,50).
+produced_by(p8, 19,114).
+produced_by(p9, 113,226).
+produced_by(p10, 123,104).
+produced_by(p11, 125,242).
+produced_by(p12, 123,134).
+produced_by(p13, 19,28).
+produced_by(p14, 131,8).
+produced_by(p15, 225,230).
+produced_by(p16, 131,112).
+produced_by(p17, 129,28).
+produced_by(p18, 89,240).
+produced_by(p19, 237,56).
+produced_by(p20, 103,64).
+produced_by(p21, 21,62).
+produced_by(p22, 129,214).
+produced_by(p23, 31,230).
+produced_by(p24, 117,44).
+produced_by(p25, 83,42).
+produced_by(p26, 73,46).
+produced_by(p27, 187,194).
+produced_by(p28, 95,196).
+produced_by(p29, 67,36).
+produced_by(p30, 83,220).
+produced_by(p31, 95,238).
+produced_by(p32, 247,192).
+produced_by(p33, 225,214).
+produced_by(p34, 149,58).
+produced_by(p35, 107,108).
+produced_by(p36, 179,224).
+produced_by(p37, 247,154).
+produced_by(p38, 159,76).
+produced_by(p39, 21,194).
+produced_by(p40, 165,224).
+produced_by(p41, 31,146).
+produced_by(p42, 143,236).
+produced_by(p43, 183,190).
+produced_by(p44, 205,194).
+produced_by(p45, 61,20).
+produced_by(p46, 227,140).
+produced_by(p47, 49,222).
+produced_by(p48, 237,24).
+produced_by(p49, 117,140).
+produced_by(p50, 11,18).
+produced_by(p51, 125,76).
+produced_by(p52, 69,48).
+produced_by(p53, 139,182).
+produced_by(p54, 203,112).
+produced_by(p55, 173,230).
+produced_by(p56, 87,98).
+produced_by(p57, 219,48).
+produced_by(p58, 197,2).
+produced_by(p59, 183,22).
+produced_by(p60, 25,10).
+produced_by(p61, 109,186).
+produced_by(p62, 45,226).
+produced_by(p63, 19,56).
+produced_by(p64, 57,210).
+produced_by(p65, 199,102).
+produced_by(p66, 11,46).
+produced_by(p67, 25,116).
+produced_by(p68, 155,48).
+produced_by(p69, 113,110).
+produced_by(p70, 141,100).
+produced_by(p71, 157,58).
+produced_by(p72, 223,130).
+produced_by(p73, 71,24).
+produced_by(p74, 145,62).
+produced_by(p75, 39,62).
+produced_by(p76, 191,194).
+produced_by(p77, 175,210).
+produced_by(p78, 213,178).
+produced_by(p79, 71,158).
+produced_by(p80, 227,76).
+produced_by(p81, 17,106).
+produced_by(p82, 133,60).
+produced_by(p83, 221,122).
+produced_by(p84, 179,62).
+produced_by(p85, 181,214).
+produced_by(p86, 93,218).
+produced_by(p87, 129,238).
+produced_by(p88, 79,156).
+produced_by(p89, 107,60).
+produced_by(p90, 137,238).
+produced_by(p91, 79,170).
+produced_by(p92, 5,20).
+produced_by(p93, 181,70).
+produced_by(p94, 45,198).
+produced_by(p95, 247,230).
+produced_by(p96, 137,70).
+produced_by(p97, 121,16).
+produced_by(p98, 147,82).
+produced_by(p99, 159,124).
+produced_by(p100, 207,152).
+produced_by(p101, 119,82).
+produced_by(p102, 225,192).
+produced_by(p103, 119,12).
+produced_by(p104, 77,190).
+produced_by(p105, 9,204).
+produced_by(p106, 165,150).
+produced_by(p107, 61,194).
+produced_by(p108, 93,88).
+produced_by(p109, 99,10).
+produced_by(p110, 105,184).
+produced_by(p111, 121,54).
+produced_by(p112, 149,216).
+produced_by(p113, 19,110).
+produced_by(p114, 17,228).
+produced_by(p115, 113,84).
+produced_by(p116, 17,104).
+produced_by(p117, 151,12).
+produced_by(p118, 193,46).
+produced_by(p119, 41,110).
+produced_by(p120, 9,164).
+produced_by(p121, 111,10).
+produced_by(p122, 17,114).
+produced_by(p123, 127,118).
+produced_by(p124, 191,18).
+produced_by(p125, 7,86).
+produced_by(p126, 95,138).
+produced_by(p127, 95,58).
+produced_by(p128, 133,160).
+produced_by(p129, 223,126).
+produced_by(p130, 197,116).
+produced_by(p131, 185,202).
+produced_by(p132, 7,76).
+produced_by(p133, 209,216).
+produced_by(p134, 41,102).
+produced_by(p135, 239,148).
+produced_by(p136, 83,86).
+produced_by(p137, 149,150).
+produced_by(p138, 119,96).
+produced_by(p139, 145,6).
+produced_by(p140, 7,6).
+produced_by(p141, 89,212).
+produced_by(p142, 105,54).
+produced_by(p143, 1,46).
+produced_by(p144, 181,22).
+produced_by(p145, 249,12).
+produced_by(p146, 39,162).
+produced_by(p147, 111,166).
+produced_by(p148, 195,200).
+produced_by(p149, 229,162).
+produced_by(p150, 165,128).
+produced_by(p151, 135,26).
+produced_by(p152, 25,40).
+produced_by(p153, 169,52).
+produced_by(p154, 239,110).
+produced_by(p155, 61,216).
+produced_by(p156, 63,120).
+produced_by(p157, 135,114).
+produced_by(p158, 225,76).
+produced_by(p159, 101,116).
+produced_by(p160, 153,146).
+produced_by(p161, 163,130).
+produced_by(p162, 33,126).
+produced_by(p163, 103,198).
+produced_by(p164, 107,82).
+produced_by(p165, 151,232).
+produced_by(p166, 43,98).
+produced_by(p167, 229,234).
+produced_by(p168, 125,130).
+produced_by(p169, 165,58).
+produced_by(p170, 191,70).
+produced_by(p171, 205,38).
+produced_by(p172, 149,4).
+produced_by(p173, 235,80).
+produced_by(p174, 183,100).
+produced_by(p175, 189,196).
+produced_by(p176, 177,100).
+produced_by(p177, 147,200).
+produced_by(p178, 11,122).
+produced_by(p179, 155,54).
+produced_by(p180, 47,200).
+produced_by(p181, 169,120).
+produced_by(p182, 51,228).
+produced_by(p183, 155,194).
+produced_by(p184, 145,82).
+produced_by(p185, 43,16).
+produced_by(p186, 29,234).
+produced_by(p187, 235,46).
+produced_by(p188, 175,72).
+produced_by(p189, 187,6).
+produced_by(p190, 151,116).
+produced_by(p191, 183,54).
+produced_by(p192, 93,120).
+produced_by(p193, 25,4).
+produced_by(p194, 249,210).
+produced_by(p195, 237,182).
+produced_by(p196, 179,154).
+produced_by(p197, 185,26).
+produced_by(p198, 157,32).
+produced_by(p199, 171,66).
+produced_by(p200, 13,152).
+produced_by(p201, 9,40).
+produced_by(p202, 149,214).
+produced_by(p203, 137,52).
+produced_by(p204, 13,212).
+produced_by(p205, 43,100).
+produced_by(p206, 87,14).
+produced_by(p207, 135,140).
+produced_by(p208, 111,222).
+produced_by(p209, 33,34).
+produced_by(p210, 161,100).
+produced_by(p211, 55,110).
+produced_by(p212, 37,74).
+produced_by(p213, 49,18).
+produced_by(p214, 69,26).
+produced_by(p215, 21,44).
+produced_by(p216, 119,162).
+produced_by(p217, 125,56).
+produced_by(p218, 187,216).
+produced_by(p219, 179,208).
+produced_by(p220, 155,138).
+produced_by(p221, 211,234).
+produced_by(p222, 153,186).
+produced_by(p223, 129,96).
+produced_by(p224, 61,44).
+produced_by(p225, 13,94).
+produced_by(p226, 161,96).
+produced_by(p227, 87,2).
+produced_by(p228, 173,156).
+produced_by(p229, 125,68).
+produced_by(p230, 87,172).
+produced_by(p231, 175,60).
+produced_by(p232, 177,214).
+produced_by(p233, 105,144).
+produced_by(p234, 75,50).
+produced_by(p235, 59,42).
+produced_by(p236, 65,84).
+produced_by(p237, 1,138).
+produced_by(p238, 139,16).
+produced_by(p239, 21,144).
+produced_by(p240, 87,244).
+produced_by(p241, 5,198).
+produced_by(p242, 97,106).
+produced_by(p243, 47,214).
+produced_by(p244, 101,24).
+produced_by(p245, 225,164).
+produced_by(p246, 57,184).
+produced_by(p247, 33,182).
+produced_by(p248, 215,226).
+produced_by(p249, 75,150).
+produced_by(p250, 87,166).
+produced_by(p251, 201,80).
+produced_by(p252, 113,212).
+produced_by(p253, 181,104).
+produced_by(p254, 141,140).
+produced_by(p255, 5,244).
+produced_by(p256, 101,158).
+produced_by(p257, 211,24).
+produced_by(p258, 215,234).
+produced_by(p259, 227,80).
+produced_by(p260, 159,174).
+produced_by(p261, 17,4).
+produced_by(p262, 213,120).
+produced_by(p263, 175,114).
+produced_by(p264, 177,146).
+produced_by(p265, 7,232).
+produced_by(p266, 135,220).
+produced_by(p267, 163,224).
+produced_by(p268, 197,204).
+produced_by(p269, 171,134).
+produced_by(p270, 87,242).
+produced_by(p271, 47,242).
+produced_by(p272, 181,142).
+produced_by(p273, 31,6).
+produced_by(p274, 1,30).
+produced_by(p275, 247,228).
+produced_by(p276, 249,224).
+produced_by(p277, 25,42).
+produced_by(p278, 233,40).
+produced_by(p279, 9,140).
+produced_by(p280, 127,192).
+produced_by(p281, 35,54).
+produced_by(p282, 29,64).
+produced_by(p283, 81,216).
+produced_by(p284, 75,114).
+produced_by(p285, 145,190).
+produced_by(p286, 201,156).
+produced_by(p287, 99,222).
+produced_by(p288, 25,128).
+produced_by(p289, 175,94).
+produced_by(p290, 181,148).
+produced_by(p291, 157,14).
+produced_by(p292, 189,118).
+produced_by(p293, 27,202).
+produced_by(p294, 137,98).
+produced_by(p295, 77,42).
+produced_by(p296, 45,158).
+produced_by(p297, 241,148).
+produced_by(p298, 217,246).
+produced_by(p299, 169,36).
+produced_by(p300, 227,174).
+produced_by(p301, 235,250).
+produced_by(p302, 151,162).
+produced_by(p303, 191,98).
+produced_by(p304, 145,68).
+produced_by(p305, 107,142).
+produced_by(p306, 27,86).
+produced_by(p307, 39,134).
+produced_by(p308, 167,172).
+produced_by(p309, 55,210).
+produced_by(p310, 37,200).
+produced_by(p311, 147,24).
+produced_by(p312, 179,108).
+produced_by(p313, 165,200).
+produced_by(p314, 91,66).
+produced_by(p315, 25,244).
+produced_by(p316, 49,136).
+produced_by(p317, 123,196).
+produced_by(p318, 95,190).
+produced_by(p319, 181,78).
+produced_by(p320, 173,92).
+produced_by(p321, 91,224).
+produced_by(p322, 51,140).
+produced_by(p323, 201,22).
+produced_by(p324, 37,176).
+produced_by(p325, 145,58).
+produced_by(p326, 239,50).
+produced_by(p327, 19,38).
+produced_by(p328, 91,34).
+produced_by(p329, 55,60).
+produced_by(p330, 33,20).
+produced_by(p331, 121,194).
+produced_by(p332, 149,226).
+produced_by(p333, 153,176).
+produced_by(p334, 181,218).
+produced_by(p335, 107,200).
+produced_by(p336, 157,100).
+produced_by(p337, 99,68).
+produced_by(p338, 209,210).
+produced_by(p339, 85,44).
+produced_by(p340, 69,144).
+produced_by(p341, 41,198).
+produced_by(p342, 187,150).
+produced_by(p343, 219,116).
+produced_by(p344, 65,96).
+produced_by(p345, 107,38).
+produced_by(p346, 221,4).
+produced_by(p347, 211,218).
+produced_by(p348, 61,246).
+produced_by(p349, 117,196).
+produced_by(p350, 103,170).
+produced_by(p351, 187,240).
+produced_by(p352, 209,216).
+produced_by(p353, 61,66).
+produced_by(p354, 197,86).
+produced_by(p355, 7,54).
+produced_by(p356, 51,110).
+produced_by(p357, 139,144).
+produced_by(p358, 19,152).
+produced_by(p359, 157,74).
+produced_by(p360, 97,132).
+produced_by(p361, 77,108).
+produced_by(p362, 221,64).
+produced_by(p363, 183,90).
+produced_by(p364, 31,166).
+produced_by(p365, 15,74).
+produced_by(p366, 45,222).
+produced_by(p367, 69,110).
+produced_by(p368, 15,140).
+produced_by(p369, 207,70).
+produced_by(p370, 53,116).
+produced_by(p371, 121,42).
+produced_by(p372, 187,36).
+produced_by(p373, 89,166).
+produced_by(p374, 169,52).
+produced_by(p375, 71,170).
+produced_by(p376, 155,250).
+produced_by(p377, 123,102).
+produced_by(p378, 145,238).
+produced_by(p379, 49,164).
+produced_by(p380, 119,134).
+produced_by(p381, 249,190).
+produced_by(p382, 237,98).
+produced_by(p383, 183,6).
+produced_by(p384, 223,240).
+produced_by(p385, 123,142).
+produced_by(p386, 111,186).
+produced_by(p387, 103,32).
+produced_by(p388, 153,6).
+produced_by(p389, 249,152).
+produced_by(p390, 209,200).
+produced_by(p391, 27,242).
+produced_by(p392, 21,236).
+produced_by(p393, 157,62).
+produced_by(p394, 243,20).
+produced_by(p395, 103,88).
+produced_by(p396, 61,22).
+produced_by(p397, 179,236).
+produced_by(p398, 195,218).
+produced_by(p399, 185,214).
+produced_by(p400, 101,164).
+produced_by(p401, 47,156).
+produced_by(p402, 241,92).
+produced_by(p403, 13,36).
+produced_by(p404, 87,226).
+produced_by(p405, 129,246).
+produced_by(p406, 155,40).
+produced_by(p407, 123,116).
+produced_by(p408, 245,192).
+produced_by(p409, 151,92).
+produced_by(p410, 163,248).
+produced_by(p411, 217,136).
+produced_by(p412, 203,222).
+produced_by(p413, 215,58).
+produced_by(p414, 231,4).
+produced_by(p415, 59,100).
+produced_by(p416, 129,228).
+produced_by(p417, 129,48).
+produced_by(p418, 211,168).
+produced_by(p419, 137,100).
+produced_by(p420, 43,126).
+produced_by(p421, 243,6).
+produced_by(p422, 161,166).
+produced_by(p423, 35,208).
+produced_by(p424, 145,204).
+produced_by(p425, 173,210).
+produced_by(p426, 89,58).
+produced_by(p427, 45,228).
+produced_by(p428, 11,202).
+produced_by(p429, 179,74).
+produced_by(p430, 249,74).
+produced_by(p431, 127,74).
+produced_by(p432, 213,176).
+produced_by(p433, 217,214).
+produced_by(p434, 177,250).
+produced_by(p435, 43,110).
+produced_by(p436, 1,110).
+produced_by(p437, 63,246).
+produced_by(p438, 131,72).
+produced_by(p439, 221,116).
+produced_by(p440, 205,220).
+produced_by(p441, 55,42).
+produced_by(p442, 1,190).
+produced_by(p443, 171,12).
+produced_by(p444, 117,200).
+produced_by(p445, 239,152).
+produced_by(p446, 245,94).
+produced_by(p447, 233,126).
+produced_by(p448, 17,170).
+produced_by(p449, 15,112).
+produced_by(p450, 193,28).
+produced_by(p451, 81,32).
+produced_by(p452, 97,56).
+produced_by(p453, 213,148).
+produced_by(p454, 5,50).
+produced_by(p455, 69,120).
+produced_by(p456, 29,218).
+produced_by(p457, 225,174).
+produced_by(p458, 119,24).
+produced_by(p459, 7,78).
+produced_by(p460, 171,234).
+produced_by(p461, 77,176).
+produced_by(p462, 57,28).
+produced_by(p463, 151,30).
+produced_by(p464, 29,152).
+produced_by(p465, 83,206).
+produced_by(p466, 247,82).
+produced_by(p467, 179,24).
+produced_by(p468, 41,214).
+produced_by(p469, 173,48).
+produced_by(p470, 65,236).
+produced_by(p471, 239,44).
+produced_by(p472, 183,150).
+produced_by(p473, 23,4).
+produced_by(p474, 107,146).
+produced_by(p475, 43,96).
+produced_by(p476, 91,138).
+produced_by(p477, 221,194).
+produced_by(p478, 115,92).
+produced_by(p479, 141,104).
+produced_by(p480, 51,232).
+produced_by(p481, 87,78).
+produced_by(p482, 225,96).
+produced_by(p483, 139,74).
+produced_by(p484, 209,58).
+produced_by(p485, 75,150).
+produced_by(p486, 241,222).
+produced_by(p487, 183,144).
+produced_by(p488, 205,90).
+produced_by(p489, 89,242).
+produced_by(p490, 73,236).
+produced_by(p491, 153,178).
+produced_by(p492, 211,174).
+produced_by(p493, 157,10).
+produced_by(p494, 191,198).
+produced_by(p495, 235,144).
+produced_by(p496, 51,244).
+produced_by(p497, 243,66).
+produced_by(p498, 3,98).
+produced_by(p499, 101,112).
+produced_by(p500, 245,184).
+produced_by(p501, 111,62).
+produced_by(p502, 249,92).
+produced_by(p503, 23,62).
+produced_by(p504, 197,132).
+produced_by(p505, 21,58).
+produced_by(p506, 161,124).
+produced_by(p507, 39,164).
+produced_by(p508, 179,226).
+produced_by(p509, 79,138).
+produced_by(p510, 149,56).
+produced_by(p511, 201,36).
+produced_by(p512, 219,200).
+produced_by(p513, 77,70).
+produced_by(p514, 151,220).
+produced_by(p515, 33,148).
+produced_by(p516, 107,218).
+produced_by(p517, 23,56).
+produced_by(p518, 249,80).
+produced_by(p519, 15,76).
+produced_by(p520, 131,150).
+produced_by(p521, 217,184).
+produced_by(p522, 61,40).
+produced_by(p523, 129,40).
+produced_by(p524, 69,4).
+produced_by(p525, 83,210).
+produced_by(p526, 47,26).
+produced_by(p527, 181,52).
+produced_by(p528, 207,132).
+produced_by(p529, 165,154).
+produced_by(p530, 229,86).
+produced_by(p531, 27,134).
+produced_by(p532, 123,250).
+produced_by(p533, 57,68).
+produced_by(p534, 95,172).
+produced_by(p535, 243,248).
+produced_by(p536, 145,186).
+produced_by(p537, 135,210).
+produced_by(p538, 157,206).
+produced_by(p539, 87,122).
+produced_by(p540, 65,136).
+produced_by(p541, 167,12).
+produced_by(p542, 81,164).
+produced_by(p543, 201,248).
+produced_by(p544, 37,194).
+produced_by(p545, 143,240).
+produced_by(p546, 241,26).
+produced_by(p547, 161,102).
+produced_by(p548, 139,48).
+produced_by(p549, 19,188).
+produced_by(p550, 233,198).
+produced_by(p551, 221,82).
+produced_by(p552, 191,108).
+produced_by(p553, 33,140).
+produced_by(p554, 175,152).
+produced_by(p555, 53,10).
+produced_by(p556, 17,76).
+produced_by(p557, 37,244).
+produced_by(p558, 197,176).
+produced_by(p559, 115,168).
+produced_by(p560, 147,14).
+produced_by(p561, 95,108).
+produced_by(p562, 181,112).
+produced_by(p563, 91,72).
+produced_by(p564, 213,206).
+produced_by(p565, 15,124).
+produced_by(p566, 99,240).
+produced_by(p567, 245,60).
+produced_by(p568, 45,8).
+produced_by(p569, 229,188).
+produced_by(p570, 127,150).
+produced_by(p571, 245,144).
+produced_by(p572, 99,206).
+produced_by(p573, 153,66).
+produced_by(p574, 173,168).
+produced_by(p575, 207,38).
+produced_by(p576, 243,148).
+produced_by(p577, 17,156).
+produced_by(p578, 237,66).
+produced_by(p579, 51,154).
+produced_by(p580, 125,236).
+produced_by(p581, 109,90).
+produced_by(p582, 73,224).
+produced_by(p583, 87,106).
+produced_by(p584, 93,100).
+produced_by(p585, 91,28).
+produced_by(p586, 173,20).
+produced_by(p587, 117,100).
+produced_by(p588, 95,76).
+produced_by(p589, 229,98).
+produced_by(p590, 139,192).
+produced_by(p591, 191,26).
+produced_by(p592, 49,172).
+produced_by(p593, 103,38).
+produced_by(p594, 41,112).
+produced_by(p595, 205,38).
+produced_by(p596, 173,78).
+produced_by(p597, 165,214).
+produced_by(p598, 173,78).
+produced_by(p599, 153,76).
+produced_by(p600, 193,220).
+produced_by(p601, 93,146).
+produced_by(p602, 65,84).
+produced_by(p603, 145,136).
+produced_by(p604, 113,108).
+produced_by(p605, 187,226).
+produced_by(p606, 159,98).
+produced_by(p607, 109,232).
+produced_by(p608, 103,182).
+produced_by(p609, 5,220).
+produced_by(p610, 11,216).
+produced_by(p611, 249,4).
+produced_by(p612, 219,192).
+produced_by(p613, 107,232).
+produced_by(p614, 19,28).
+produced_by(p615, 121,166).
+produced_by(p616, 119,30).
+produced_by(p617, 65,90).
+produced_by(p618, 147,212).
+produced_by(p619, 189,100).
+produced_by(p620, 223,4).
+produced_by(p621, 249,138).
+produced_by(p622, 195,238).
+produced_by(p623, 137,142).
+produced_by(p624, 165,54).
+produced_by(p625, 83,230).
+produced_by(p626, 65,198).
+produced_by(p627, 207,116).
+produced_by(p628, 143,114).
+produced_by(p629, 11,44).
+produced_by(p630, 211,246).
+produced_by(p631, 109,106).
+produced_by(p632, 163,64).
+produced_by(p633, 239,16).
+produced_by(p634, 151,220).
+produced_by(p635, 39,226).
+produced_by(p636, 13,32).
+produced_by(p637, 243,242).
+produced_by(p638, 97,58).
+produced_by(p639, 223,230).
+produced_by(p640, 207,82).
+produced_by(p641, 43,56).
+produced_by(p642, 55,176).
+produced_by(p643, 33,74).
+produced_by(p644, 241,2).
+produced_by(p645, 207,10).
+produced_by(p646, 201,8).
+produced_by(p647, 7,160).
+produced_by(p648, 79,34).
+produced_by(p649, 55,142).
+produced_by(p650, 207,222).
+produced_by(p651, 63,78).
+produced_by(p652, 89,92).
+produced_by(p653, 103,202).
+produced_by(p654, 11,6).
+produced_by(p655, 5,4).
+produced_by(p656, 71,90).
+produced_by(p657, 3,44).
+produced_by(p658, 83,112).
+produced_by(p659, 9,214).
+produced_by(p660, 31,90).
+produced_by(p661, 131,200).
+produced_by(p662, 227,82).
+produced_by(p663, 89,228).
+produced_by(p664, 195,116).
+produced_by(p665, 207,100).
+produced_by(p666, 83,186).
+produced_by(p667, 161,14).
+produced_by(p668, 177,48).
+produced_by(p669, 17,244).
+produced_by(p670, 73,78).
+produced_by(p671, 189,6).
+produced_by(p672, 15,116).
+produced_by(p673, 85,158).
+produced_by(p674, 139,220).
+produced_by(p675, 199,110).
+produced_by(p676, 243,30).
+produced_by(p677, 223,144).
+produced_by(p678, 73,238).
+produced_by(p679, 105,152).
+produced_by(p680, 5,118).
+produced_by(p681, 189,28).
+produced_by(p682, 93,220).
+produced_by(p683, 209,74).
+produced_by(p684, 215,146).
+produced_by(p685, 177,156).
+produced_by(p686, 11,114).
+produced_by(p687, 23,220).
+produced_by(p688, 19,80).
+produced_by(p689, 63,118).
+produced_by(p690, 55,114).
+produced_by(p691, 97,18).
+produced_by(p692, 125,4).
+produced_by(p693, 29,36).
+produced_by(p694, 161,44).
+produced_by(p695, 87,2).
+produced_by(p696, 215,220).
+produced_by(p697, 9,80).
+produced_by(p698, 87,240).
+produced_by(p699, 115,82).
+produced_by(p700, 11,198).
+produced_by(p701, 131,232).
+produced_by(p702, 247,58).
+produced_by(p703, 73,62).
+produced_by(p704, 71,70).
+produced_by(p705, 215,104).
+produced_by(p706, 107,150).
+produced_by(p707, 25,182).
+produced_by(p708, 45,112).
+produced_by(p709, 99,178).
+produced_by(p710, 61,116).
+produced_by(p711, 247,188).
+produced_by(p712, 3,20).
+produced_by(p713, 169,64).
+produced_by(p714, 165,52).
+produced_by(p715, 217,202).
+produced_by(p716, 141,46).
+produced_by(p717, 33,236).
+produced_by(p718, 91,50).
+produced_by(p719, 243,232).
+produced_by(p720, 85,102).
+produced_by(p721, 27,210).
+produced_by(p722, 61,242).
+produced_by(p723, 235,84).
+produced_by(p724, 185,30).
+produced_by(p725, 237,36).
+produced_by(p726, 231,118).
+produced_by(p727, 125,154).
+produced_by(p728, 65,146).
+produced_by(p729, 83,8).
+produced_by(p730, 213,214).
+produced_by(p731, 33,132).
+produced_by(p732, 97,200).
+produced_by(p733, 87,132).
+produced_by(p734, 103,130).
+produced_by(p735, 61,20).
+produced_by(p736, 187,212).
+produced_by(p737, 239,240).
+produced_by(p738, 127,194).
+produced_by(p739, 57,240).
+produced_by(p740, 97,158).
+produced_by(p741, 1,184).
+produced_by(p742, 73,12).
+produced_by(p743, 191,184).
+produced_by(p744, 161,246).
+produced_by(p745, 169,94).
+produced_by(p746, 163,184).
+produced_by(p747, 159,104).
+produced_by(p748, 185,98).
+produced_by(p749, 205,206).
+produced_by(p750, 175,34).

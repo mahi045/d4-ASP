@@ -42,6 +42,8 @@ int ParserQDimacs::parse_QDIMACS_main(BufferRead &in,
   std::string s;
   std::vector<std::vector<Lit>> &clauses = problemManager->getClauses();
   std::vector<Block> &qblocks = problemManager->getQBlocks();
+  std::vector<mpz::mpf_float> &weightLit = problemManager->getWeightLit();
+  std::vector<bool> &projectedVars = problemManager->getProjectedVars();
 
   int nbVars = 0;
   int nbClauses = 0;
@@ -61,6 +63,8 @@ int ParserQDimacs::parse_QDIMACS_main(BufferRead &in,
             exit(3);
 
       nbVars = in.nextInt();
+      weightLit.resize((nbVars + 1) << 1,  1);      
+      projectedVars.resize(nbVars + 1,  false);      
       nbClauses = in.nextInt();
 
       if (nbClauses < 0) printf("parse error\n"), exit(2);
@@ -92,8 +96,25 @@ int ParserQDimacs::parse_QDIMACS_main(BufferRead &in,
       }
     } else if (in.currentChar() == 'c') {
       in.consumeChar();
-      in.skipLine();
-    } else {
+      in.skipSpace();
+      if (in.currentChar() == 'p') {
+        //std::cout << "cp parsing control line\n" << in.currentChar();
+      in.consumeChar();
+      in.skipSpace();
+      if (in.canConsume("weight"))
+      {
+        Parsing::parseNextWeightedLits(in, weightLit, projectedVars);
+      }
+      else
+        if (in.canConsume("show"))
+          Parsing::readListIntTerminatedByZero(
+              in, problemManager->getSelectedVar());
+        else
+          in.skipLine();
+          }
+      else 
+        in.skipLine();
+      } else {
       lits.clear();
       int v = -1;
       do {

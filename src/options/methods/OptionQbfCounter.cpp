@@ -39,6 +39,9 @@ OptionQbfCounter::OptionQbfCounter(const ConfigurationQbfCounter& config) {
   optionSolver = {config.solver.solverName};
 
   optionSpecManager = {config.spec.specUpdateType};
+
+  optionProblemInputType = config.problemInputType;
+  
 }  // constructor
 
 }  // namespace d4
