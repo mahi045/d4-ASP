@@ -157,9 +157,9 @@ class QbfCounter : public MethodManager {
 
     m_currentPrioritySet.resize(m_specs->getNbVariable() + 1, true);
     m_isDecisionVariable.resize(m_specs->getNbVariable() + 1, true);
-    std::cout << "c before qblock" << "\n";
+    //std::cout << "c before qblock" << "\n";
     m_qblocks = initProblem->getQBlocks();
-    std::cout << "c qblocks size: " << m_qblocks.size() << "\n";
+    //std::cout << "c qblocks size: " << m_qblocks.size() << "\n";
     m_freeByLevel.resize(m_qblocks.size());
     m_nbBlock = m_qblocks.size();
     if (m_qblocks[1].variables.size()==0)
@@ -273,7 +273,7 @@ class QbfCounter : public MethodManager {
     out << "c Number of split formula: " << m_nbSplit << "\n";
     out << "c Number of decision: " << m_nbDecisionNode << "\n";
     out << "c\n";
-    //m_cache->printCacheInformation(out);
+    m_cache->printCacheInformation(out);
     out << "c Final time: " << getTimer() << "\n";
     out << "c\n";
   }  // printFinalStat
