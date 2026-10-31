@@ -23,4 +23,4 @@ python d4_ASP.py -i ex1pc.lp -q "q0" -u # 0.88
 python d4_ASP.py -i ex1pc.lp -q "q0" -l -e ganak # 0.4
 python d4_ASP.py -i ex1pc.lp -q "q0" -l -e ganak -incons # 0.4
 python d4_ASP.py -i ex1pc.lp -q "q0" -u -e ganak # 0.88
-
+python d4_ASP.py -i t3_007.phen-3.pert-50.mts.lp_pmc.lp -c pmc # 9
