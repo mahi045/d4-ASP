@@ -33,22 +33,28 @@ def get_count_ganak(out):
 def call_gringo(file):
   out_gringo=subprocess.check_output(['gringo', '-o', 'smodels', file])
   out=subprocess.check_output(['cmodels', '-dimacs', '-output', file], input=out_gringo)
+  print(out.decode('ascii'))
   return out
   
 def call_counter(file):
   file_qcnf='qcnf_'+file+'.qcnf'
-  file_out='qbfCounter_output_'+file+'.txt'
   out=subprocess.check_output(['counter', '-i', file_qcnf, '--it', 'wqbf'])
+  print(out.decode('ascii'))
+  # file_out='qbfCounter_output_'+file+'.txt'
+  # with open(file_out,'wb') as f:
+  #   f.write(out)
   return get_prob(out)
 
 def call_pcounter(file):
   file_qcnf='qcnf_'+file+'.qcnf'
   out=subprocess.check_output(['counter', '-i', file_qcnf, '--it', 'pqbf'])
+  print(out.decode('ascii'))
   return int(get_count(out))
 
 def call_mcounter(file):
   file_qcnf='qcnf_'+file+'.qcnf'
   out=subprocess.check_output(['counter', '-i', file_qcnf])
+  print(out.decode('ascii'))
   return get_count(out)
 
 def call_pasta(file, query):
@@ -67,6 +73,10 @@ def call_d4(file):
   file_weights=file_qcnf+'.d4.weights'
   file_projection=file_qcnf+'.d4.projection'
   out=subprocess.check_output(['d4', file_qcnf, '-mc', '-wFile={}'.format(file_weights), '-fpv={}'.format(file_projection)])
+  print(out.decode('ascii'))
+  # file_out='output.'+file_qcnf
+  # with open(file_out,'wb') as f:
+  #   f.write(out)
   return get_prob(out)
 
 def call_ganak(file):
@@ -212,7 +222,7 @@ def upper_probability(file, query, asp, weights, external_counter="d4"):
     up_p=call_external_counter(file_up, external_counter)*eliminatedweight_up
   return up_p
 
-def consistency_probability(file, query, asp, weights, external_counter="d4"):
+def consistency_probability(file, asp, weights, external_counter="d4"):
   file_cons=file.split('.lp')[0]+'_cons.lp'
 
   fc=open(file_cons, "w")
@@ -249,7 +259,7 @@ def lower_probability(file, query, incons, asp, weights, external_counter="d4"):
   eliminatedweight_lo=compute_weight("qcnf_"+file_lo+".qcnf.eliminated_weight")
 
   if incons==False:
-    incons_p=1-consistency_probability(file, query, asp, weights, external_counter)
+    incons_p=1-consistency_probability(file, asp, weights, external_counter)
   else:
     incons_p=0
 
@@ -269,8 +279,9 @@ if __name__ == "__main__":
   parser.add_argument('-e','--e', help='external model counter', required=False, default="d4")
 
   parser.add_argument('-t','--t', help='timeout', default=5000, required=False)
-  parser.add_argument('-l','--lp', help='computing lower probability only', default=False, required=False, nargs='?')
+  parser.add_argument('-l','--lp', help='computing lower probability only, consider only consistent worlds unless -incons is specified', default=False, required=False, nargs='?')
   parser.add_argument('-u','--up', help='computing upper probability only', default=False, required=False, nargs='?')
+  parser.add_argument('-cw','--cw', help='computing the probability of consistent worlds', default=False, required=False, nargs='?')
   parser.add_argument('-incons','--incons', help='consider also inconsistent worlds for the lower probability', default=False, required=False, nargs='?')
 
   args = parser.parse_args()
@@ -282,30 +293,34 @@ if __name__ == "__main__":
       pmc=project_model_counting(args.i, args.e)
       print("Projected model count: {}".format(pmc))
   else:
-      if args.lp is not False:
-         lower_prob=True
-         upper_prob=False
-      elif args.up is not False:
-         lower_prob=False
-         upper_prob=True 
-      else:
-         lower_prob=True
-         upper_prob=True
-
-      if args.q is None:
-          print("No query provided. Please provide a query using the -q option.")
-          exit(1)
-
-      pasta_parser = PastaParser(args.i, args.q, for_asp_solver=True)
+      print("Computing probabilities for ASP program: {}".format(args.i))
+      if args.q is None and args.cw is not False:
+          query='#true'
+      else: 
+          query=args.q
+      pasta_parser = PastaParser(args.i, query, for_asp_solver=True)
       pasta_parser.parse()
       program = pasta_parser.get_asp_program()
       program = list(filter(lambda x: x[0]!='#' and not x.startswith('myqueryatom'), program))
       asp='\n'.join(program)
       weights=['{} {}\n'.format(fact, pasta_parser.probabilistic_facts[fact]) for fact in pasta_parser.probabilistic_facts]
-      if upper_prob:
-        up=upper_probability(args.i, args.q, asp, weights, args.e)
-        print('Upper probability: {}'.format(up))
-      if lower_prob:
-        lo=lower_probability(args.i, args.q, args.incons, asp, weights,args.e)
-        print('Lower probability: {}'.format(lo))
+      if args.cw is not False:
+        cons=consistency_probability(args.i, asp, weights, args.e)
+        print('Consistency probability: {}'.format(cons))
+      else:
+        if args.lp is not False:
+          lower_prob=True
+          upper_prob=False
+        elif args.up is not False:
+          lower_prob=False
+          upper_prob=True 
+        else:
+          lower_prob=True
+          upper_prob=True
+        if upper_prob:
+          up=upper_probability(args.i, query, asp, weights, args.e)
+          print('Upper probability: {}'.format(up))
+        if lower_prob:
+          lo=lower_probability(args.i, query, args.incons, asp, weights,args.e)
+          print('Lower probability: {}'.format(lo))
 
