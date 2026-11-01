@@ -105,8 +105,36 @@ def call_ganak_mc(file):
   lines = [line for line in lines if not (line.startswith('c p weight') or line.startswith('c t pwmc') or line.startswith('c p show'))]
   # convert lines to a binary string and pass it to ganak
   input_data = ''.join(lines).encode('utf-8')
+  with open('temp.qcnf', 'wb') as temp_file:
+    temp_file.  write(''.join(lines).encode('utf-8'))
   out=subprocess.check_output(['ganak', '--mode', '0'], input=input_data)
   return get_count_ganak(out)
+
+def call_external_counter_pmc(file, counter):
+   print("Using external model counter: {}".format(counter))
+   if counter=="d4":
+       return call_d4_pmc(file)
+   else:
+       return call_ganak_pmc(file)
+
+def call_ganak_pmc(file):
+  file_qcnf='qcnf_'+file+'.qcnf'
+  with open(file_qcnf, 'r') as qcnf:
+    lines=qcnf.readlines()
+
+  # remove lines starting with c.p.weight, c.t.pwmc, c.p.show
+  lines = ['c t pmc\n'] + [line for line in lines if not (line.startswith('c p weight') or line.startswith('c t pwmc'))]
+  # convert lines to a binary string and pass it to ganak
+  input_data = ''.join(lines).encode('utf-8')
+  with open('temp.qcnf', 'wb') as temp_file:
+    temp_file.  write(''.join(lines).encode('utf-8'))
+  out=subprocess.check_output(['ganak', '--mode', '0'], input=input_data)
+  return get_count_ganak(out)
+
+def call_d4_pmc(file):
+  file_qcnf='qcnf_'+file+'.qcnf'
+  out=subprocess.check_output(['d4', file_qcnf, '-mc'])
+  return get_count(out)
 
 def compute_weight(file):
     line=open(file,'r').readline()
@@ -198,7 +226,7 @@ def project_model_counting(file, external_counter="d4"):
   if n_loop_atoms:
       pmc = call_pcounter(file_pc)
   else:
-      pmc = call_external_counter_mc(file_pc, external_counter) 
+      pmc = call_external_counter_pmc(file_pc, external_counter) 
   return pmc
 
 def upper_probability(file, query, asp, weights, external_counter="d4"):
